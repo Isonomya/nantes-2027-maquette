@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nantes 2027 — maquette</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bleu:#1b3a6b; --bleu-clair:#2f5fa8; --accent:#c8102e;
+    --fond:#f7f7f5; --carte:#fff; --texte:#1a1a1a; --gris:#5a5a5a;
+    --bord:#d8d8d4; --ok:#1a6b3a; --alerte:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--fond); color:var(--texte);
+    font-size:17px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:var(--bleu-clair)}
+  header{
+    background:var(--bleu); color:#fff; padding:.75rem 1rem;
+    position:sticky; top:0; z-index:1000;
+    display:flex; align-items:center; gap:.75rem;
+  }
+  header h1{font-size:1.05rem; margin:0; font-weight:600; letter-spacing:.01em}
+  header .tag{
+    font-size:.7rem; background:rgba(255,255,255,.18);
+    padding:.15rem .45rem; border-radius:3px; font-weight:500;
+  }
+  main{padding:1rem; max-width:640px; margin:0 auto; padding-bottom:5rem}
+  .ecran{display:none}
+  .ecran.actif{display:block}
+  h2{font-size:1.3rem; margin:.25rem 0 .75rem; line-height:1.25}
+  h3{font-size:1.05rem; margin:1.5rem 0 .5rem}
+  p{margin:.6rem 0}
+  .lede{color:var(--gris); font-size:.95rem}
+  .carte-bloc{
+    background:var(--carte); border:1px solid var(--bord);
+    border-radius:8px; padding:1rem; margin:.75rem 0;
+  }
+  label{display:block; font-weight:600; font-size:.9rem; margin-bottom:.35rem}
+  input[type=text],input[type=email],input[type=tel],select{
+    width:100%; padding:.7rem .75rem; font-size:1rem;
+    border:1px solid var(--bord); border-radius:6px; background:#fff;
+    font-family:inherit;
+  }
+  input:focus,select:focus,button:focus,a:focus{
+    outline:3px solid var(--bleu-clair); outline-offset:2px;
+  }
+  button{
+    font-family:inherit; font-size:1rem; font-weight:600;
+    padding:.8rem 1.1rem; border-radius:6px; border:1px solid transparent;
+    background:var(--bleu); color:#fff; cursor:pointer; width:100%;
+    margin-top:.6rem;
+  }
+  button:hover{background:var(--bleu-clair)}
+  button.secondaire{background:#fff; color:var(--bleu); border-color:var(--bleu)}
+  button.secondaire:hover{background:#eef2f8}
+  button.lien{
+    background:none; color:var(--bleu-clair); border:none;
+    text-decoration:underline; width:auto; padding:.4rem 0; font-weight:500;
+  }
+  #carte{height:320px; border-radius:8px; border:1px solid var(--bord); margin:.75rem 0}
+  .resultat{
+    border-left:4px solid var(--bleu); background:#eef2f8;
+    padding:.85rem 1rem; border-radius:0 6px 6px 0; margin:.75rem 0;
+  }
+  .resultat.ok{border-left-color:var(--ok); background:#eaf5ee}
+  .resultat.attention{border-left-color:var(--alerte); background:#fdf4e3}
+  .resultat strong{display:block; font-size:1.05rem; margin-bottom:.2rem}
+  .meta{font-size:.82rem; color:var(--gris); margin-top:.4rem}
+  .source{
+    font-size:.78rem; color:var(--gris); border-top:1px dotted var(--bord);
+    padding-top:.4rem; margin-top:.6rem;
+  }
+  ul{padding-left:1.2rem; margin:.5rem 0}
+  li{margin:.35rem 0}
+  .pastille{
+    display:inline-block; font-size:.72rem; font-weight:700;
+    padding:.12rem .4rem; border-radius:3px; vertical-align:middle;
+  }
+  .pastille.rouge{background:#fbe3e6; color:var(--accent)}
+  .pastille.vert{background:#e0f0e6; color:var(--ok)}
+  .pastille.jaune{background:#fdf0d5; color:var(--alerte)}
+  nav{
+    position:fixed; bottom:0; left:0; right:0; background:#fff;
+    border-top:1px solid var(--bord); display:flex; z-index:1000;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1; background:none; color:var(--gris); border:none;
+    border-radius:0; margin:0; padding:.6rem .2rem .55rem;
+    font-size:.68rem; font-weight:600; line-height:1.2;
+  }
+  nav button[aria-current="page"]{color:var(--bleu); box-shadow:inset 0 3px 0 var(--bleu)}
+  nav button:hover{background:#f2f4f7; color:var(--bleu)}
+  .champ{margin:.75rem 0}
+  .aide{font-size:.82rem; color:var(--gris); margin-top:.25rem}
+  .deux{display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
+  @media(max-width:380px){.deux{grid-template-columns:1fr}}
+  .banniere{
+    background:#fdf4e3; border:1px solid #e8d5a8; border-radius:6px;
+    padding:.7rem .85rem; font-size:.88rem; margin:.75rem 0;
+  }
+  .banniere strong{color:var(--alerte)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .liste-bureaux{max-height:260px; overflow-y:auto; border:1px solid var(--bord); border-radius:6px}
+  .liste-bureaux button{
+    width:100%; text-align:left; background:#fff; color:var(--texte);
+    border:none; border-bottom:1px solid var(--bord); border-radius:0;
+    margin:0; padding:.6rem .75rem; font-weight:400; font-size:.9rem;
+  }
+  .liste-bureaux button:hover{background:#eef2f8}
+  .liste-bureaux button:last-child{border-bottom:none}
+  .liste-bureaux .num{font-weight:700; color:var(--bleu); margin-right:.4rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nantes 2027</h1>
+  <span class="tag">maquette</span>
+</header>
+
+<main>
+
+<!-- ============ ÉCRAN 1 : ACCUEIL / LOCALISER ============ -->
+<section class="ecran actif" id="ecran-accueil" aria-labelledby="t-accueil">
+  <h2 id="t-accueil">Où votez-vous&nbsp;?</h2>
+  <p class="lede">Entrez votre adresse. Vous verrez votre bureau de vote, et si vous êtes bien inscrit.</p>
+
+  <div class="carte-bloc">
+    <label for="adresse">Votre adresse</label>
+    <input type="text" id="adresse" placeholder="12 rue de la Bottière, Nantes" autocomplete="street-address">
+    <p class="aide">Aucune adresse n'est enregistrée. Elle sert le temps de la recherche, puis disparaît.</p>
+    <button id="btn-chercher">Trouver mon bureau de vote</button>
+  </div>
+
+  <div id="zone-resultat"></div>
+
+  <div id="carte" role="img" aria-label="Carte des bureaux de vote de Nantes"></div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Ou choisir dans la liste</h3>
+    <label for="filtre-bureau" class="sr">Filtrer les bureaux</label>
+    <input type="text" id="filtre-bureau" placeholder="Filtrer par nom d'école…">
+    <div class="liste-bureaux" id="liste-bureaux"></div>
+  </div>
+
+  <div class="banniere">
+    <strong>À retenir :</strong> pour voter le 18 avril 2027, il faut être inscrit
+    <strong>au plus tard le 12 mars 2027</strong> — ou le 8 avril 2027 si vous avez 18 ans
+    cette année-là, venez de déménager, venez d'obtenir la nationalité française, ou venez
+    de recouvrer votre droit de vote.
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 2 : VÉRIFICATION ============ -->
+<section class="ecran" id="ecran-verif" aria-labelledby="t-verif">
+  <h2 id="t-verif">Vérifier mon inscription</h2>
+
+  <div class="resultat ok">
+    <strong>Vous pouvez voter sans votre carte électorale</strong>
+    Dans une commune de 1 000 habitants ou plus, une pièce d'identité suffit.
+    Seul l'original est accepté : ni photo, ni copie, ni document sur téléphone.
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Le service officiel</h3>
+    <p>La vérification se fait sur le service de l'État « Ma situation électorale ».
+       Il vous donne votre inscription, votre bureau, votre numéro national d'électeur
+       et vos procurations en cours.</p>
+    <p><a href="https://situation.elections.interieur.gouv.fr/" target="_blank" rel="noopener">
+      Ouvrir Ma situation électorale</a></p>
+    <p class="aide">Connexion avec FranceConnect ou avec des identifiants « Ma-situation-électorale ».</p>
+    <div class="source">Source : service-public.gouv.fr, page R51788, vérifiée le 18 juin 2026.</div>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Si vous n'êtes pas inscrit</h3>
+    <p>Deux voies existent, et elles ont la même date limite depuis le 1<sup>er</sup> juillet 2026 :</p>
+    <ul>
+      <li><strong>En ligne</strong> — demande sur <em>inscription.elections.interieur.gouv.fr</em>,
+          avec FranceConnect ou une adresse e-mail.</li>
+      <li><strong>En mairie</strong> — formulaire Cerfa 12669*02, à remplir et déposer.</li>
+    </ul>
+    <button id="btn-vers-inscription">Préparer mon dossier d'inscription</button>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Perdu votre carte électorale&nbsp;?</h3>
+    <p>Ce n'est pas grave : elle n'est pas obligatoire pour voter. Une attestation
+       d'inscription se télécharge en ligne ou s'obtient en mairie.</p>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 3 : INSCRIPTION ============ -->
+<section class="ecran" id="ecran-inscription" aria-labelledby="t-inscription">
+  <h2 id="t-inscription">Préparer mon inscription</h2>
+  <p class="lede">Remplissez ce formulaire : il produit un dossier prêt à déposer en mairie,
+     ou à recopier sur la demande en ligne.</p>
+
+  <div class="banniere">
+    <strong>Date limite : 12 mars 2027.</strong> Reportée au 8 avril 2027 pour les
+    18 ans, un déménagement récent, une acquisition de nationalité ou un droit de vote recouvré.
+  </div>
+
+  <div class="carte-bloc">
+    <div class="champ">
+      <label for="i-nom">Nom et prénom</label>
+      <input type="text" id="i-nom" autocomplete="name">
+    </div>
+    <div class="champ">
+      <label for="i-naissance">Date de naissance</label>
+      <input type="text" id="i-naissance" placeholder="JJ/MM/AAAA" inputmode="numeric">
+    </div>
+    <div class="champ">
+      <label for="i-adresse">Adresse actuelle</label>
+      <input type="text" id="i-adresse" autocomplete="street-address">
+    </div>
+    <div class="champ">
+      <label for="i-commune">Commune</label>
+      <input type="text" id="i-commune" value="Nantes">
+    </div>
+    <button id="btn-generer">Générer mon dossier</button>
+  </div>
+
+  <div id="zone-dossier"></div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Les pièces à préparer</h3>
+    <p><strong>Un justificatif d'identité</strong> — carte d'identité ou passeport,
+       valide ou périmé depuis moins de 5 ans au jour du dépôt.</p>
+    <p><strong>Un justificatif de domicile de moins de 3 mois</strong> — facture d'eau,
+       d'électricité, de gaz ou de téléphone fixe à votre nom, attestation d'assurance
+       habitation, quittance de loyer non manuscrite, bulletin de salaire ou de pension,
+       ou redevance d'enlèvement des ordures ménagères.</p>
+    <div class="source">Source : service-public.gouv.fr, pages F34240 et R16024,
+      vérifiées le 20 novembre 2026.</div>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Où déposer</h3>
+    <p>La mairie de quartier la plus proche de votre bureau de vote. Apportez l'original
+       des pièces : la mairie ne rend pas de copie.</p>
+    <p class="aide">C'est la mairie qui instruit la demande. En cas de refus, la
+       contestation se fait auprès d'elle.</p>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 4 : PROCURATIONS ============ -->
+<section class="ecran" id="ecran-procuration" aria-labelledby="t-procuration">
+  <h2 id="t-procuration">Donner procuration</h2>
+
+  <div class="resultat attention">
+    <strong>Aucun justificatif d'absence n'est à fournir</strong>
+    C'est la croyance qui bloque le plus de procurations. Vous n'avez rien à prouver.
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Combien de procurations&nbsp;?</h3>
+    <p>Un mandataire ne peut détenir <strong>qu'une seule procuration établie en France</strong>.
+       Au total, deux procurations, dont une seule établie en France.</p>
+    <p>Par dérogation, trois si au moins une lui a été donnée par un électeur inscrit
+       sur une liste consulaire.</p>
+    <p class="aide">Si le plafond est dépassé, seules les procurations enregistrées
+       les premières dans le Répertoire électoral unique restent valables.</p>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Qui peut voter pour vous&nbsp;?</h3>
+    <p>Tout électeur jouissant de ses droits, inscrit dans n'importe quelle commune
+       depuis le 1<sup>er</sup> juillet 2022. Vous n'avez plus besoin d'être inscrits
+       dans la même commune.</p>
+    <p class="aide">Le mandataire vote toutefois dans <em>votre</em> bureau de vote.</p>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Comment faire</h3>
+    <ul>
+      <li><strong>En ligne</strong> — Maprocuration avec FranceConnect, puis vérification
+          en personne au commissariat ou à la gendarmerie avec une pièce d'identité
+          et la référence de la demande.</li>
+      <li><strong>En ligne, sans déplacement</strong> — avec une identité numérique
+          certifiée France Identité.</li>
+      <li><strong>Papier</strong> — formulaire à imprimer, pour les électeurs de
+          Nouvelle-Calédonie.</li>
+    </ul>
+    <p><a href="https://www.maprocuration.gouv.fr/" target="_blank" rel="noopener">
+      Ouvrir Maprocuration</a></p>
+    <div class="source">Source : service-public.gouv.fr, pages F1604 et R58939,
+      vérifiées le 20 novembre 2026.</div>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Ce qu'il vous faut</h3>
+    <p>Votre pièce d'identité, et pour le mandataire : soit sa date de naissance et
+       son numéro national d'électeur, soit sa date de naissance, ses prénoms, son nom
+       et sa commune de vote.</p>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Empêché de vous déplacer&nbsp;?</h3>
+    <p>En cas de handicap ou de maladie grave, vous pouvez demander par écrit le
+       déplacement d'un agent à votre domicile ou en établissement, avec une attestation
+       sur l'honneur.</p>
+  </div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Combien de temps ça dure</h3>
+    <p>Une procuration vaut pour une élection — un tour, l'autre, ou les deux — ou pour
+       une durée déterminée : un an au maximum pour une liste communale, trois ans pour
+       une liste consulaire.</p>
+    <p class="aide">Aucune date limite légale, mais faites-le tôt : les délais
+       d'acheminement et de traitement ne sont pas instantanés.</p>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 5 : COLLECTIF ============ -->
+<section class="ecran" id="ecran-collectif" aria-labelledby="t-collectif">
+  <h2 id="t-collectif">Créer un collectif</h2>
+  <p class="lede">Un collectif, c'est un groupe d'habitants d'un même quartier qui
+     fait inscrire et voter. Il lui faut un nom, une adresse dans le quartier, et un
+     contact.</p>
+
+  <div class="carte-bloc">
+    <div class="champ">
+      <label for="c-nom">Nom du collectif</label>
+      <input type="text" id="c-nom" placeholder="Collectif Bottière">
+    </div>
+    <div class="champ">
+      <label for="c-quartier">Quartier</label>
+      <select id="c-quartier">
+        <option value="">Choisir un quartier…</option>
+        <option>Bellevue</option>
+        <option>Bout des Landes</option>
+        <option>Chêne des Anglais</option>
+        <option>Clos Toreau</option>
+        <option>Dervallières</option>
+        <option>Halvêque</option>
+        <option>Malakoff</option>
+        <option>Nantes Nord</option>
+        <option>Port Boyer</option>
+        <option>Ranzay</option>
+        <option>Saint-Joseph de Porterie</option>
+        <option>Ville Nouvelle</option>
+      </select>
+    </div>
+    <div class="champ">
+      <label for="c-adresse">Adresse du collectif</label>
+      <input type="text" id="c-adresse" placeholder="Doit être dans le quartier">
+    </div>
+    <div class="champ">
+      <label for="c-contact">Votre contact</label>
+      <input type="email" id="c-contact" placeholder="vous@exemple.fr" autocomplete="email">
+      <p class="aide">Un seul champ suffit : e-mail ou téléphone.</p>
+    </div>
+    <div class="champ">
+      <label style="font-weight:400; display:flex; gap:.6rem; align-items:flex-start">
+        <input type="checkbox" id="c-consent" style="width:auto; margin-top:.3rem">
+        <span>J'accepte de recevoir les informations de campagne de Nantes 2027.
+          Je peux me retirer à tout moment, en un clic.</span>
+      </label>
+    </div>
+    <button id="btn-collectif">Créer le collectif</button>
+  </div>
+
+  <div id="zone-collectif"></div>
+
+  <div class="carte-bloc">
+    <h3 style="margin-top:0">Ce qui n'est jamais demandé</h3>
+    <ul>
+      <li>Votre date de naissance</li>
+      <li>Votre profession</li>
+      <li>Votre photo</li>
+      <li>Votre origine, votre religion, votre opinion politique</li>
+    </ul>
+    <p class="aide">Le consentement à recevoir des informations de campagne est
+       lui-même une donnée politique : il est stocké séparément de votre contact,
+       avec sa date et un moyen de retrait.</p>
+  </div>
+</section>
+
+</main>
+
+<nav aria-label="Navigation principale">
+  <button data-ecran="accueil" aria-current="page">Où voter</button>
+  <button data-ecran="verif">Vérifier</button>
+  <button data-ecran="inscription">S'inscrire</button>
+  <button data-ecran="procuration">Procuration</button>
+  <button data-ecran="collectif">Collectif</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="bureaux.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Navigation ---------- */
+  var boutons = document.querySelectorAll("nav button");
+  function aller(nom){
+    document.querySelectorAll(".ecran").forEach(function(e){ e.classList.remove("actif"); });
+    var cible = document.getElementById("ecran-" + nom);
+    if(cible){ cible.classList.add("actif"); }
+    boutons.forEach(function(b){
+      if(b.dataset.ecran === nom){ b.setAttribute("aria-current","page"); }
+      else { b.removeAttribute("aria-current"); }
+    });
+    window.scrollTo(0,0);
+  }
+  boutons.forEach(function(b){
+    b.addEventListener("click", function(){ aller(b.dataset.ecran); });
+  });
+
+  /* ---------- Carte ---------- */
+  var carte = L.map("carte", { scrollWheelZoom:false }).setView([47.225, -1.553], 12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© OpenStreetMap"
+  }).addTo(carte);
+
+  var bureaux = window.BUREAUX || [];
+  var marqueurs = {};
+  var couche = L.layerGroup().addTo(carte);
+
+  bureaux.forEach(function(b){
+    var m = L.circleMarker([b.lat, b.lon], {
+      radius: 5, color:"#1b3a6b", weight:2, fillColor:"#2f5fa8", fillOpacity:.55
+    });
+    m.bindPopup("<strong>Bureau " + b.n + "</strong><br>" + b.site + " « " + b.nom + " »<br>" + b.adr);
+    m.on("click", function(){ afficherBureau(b); });
+    m.addTo(couche);
+    marqueurs[b.n] = m;
+  });
+
+  /* ---------- Liste des bureaux ---------- */
+  var liste = document.getElementById("liste-bureaux");
+  function remplirListe(filtre){
+    liste.innerHTML = "";
+    var f = (filtre||"").toLowerCase();
+    var n = 0;
+    bureaux.forEach(function(b){
+      var texte = (b.n + " " + b.nom + " " + b.site + " " + b.adr).toLowerCase();
+      if(f && texte.indexOf(f) === -1){ return; }
+      if(n >= 40){ return; }
+      n++;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.innerHTML = '<span class="num">' + b.n + '</span>' + b.site + " « " + b.nom + " »";
+      btn.addEventListener("click", function(){
+        carte.setView([b.lat, b.lon], 16);
+        afficherBureau(b);
+        document.getElementById("zone-resultat").scrollIntoView({behavior:"smooth", block:"center"});
+      });
+      liste.appendChild(btn);
+    });
+    if(n === 0){
+      liste.innerHTML = '<p style="padding:.75rem; margin:0; color:#5a5a5a">Aucun bureau ne correspond.</p>';
+    }
+  }
+  remplirListe("");
+  document.getElementById("filtre-bureau").addEventListener("input", function(e){
+    remplirListe(e.target.value);
+  });
+
+  /* ---------- Affichage d'un bureau ---------- */
+  function afficherBureau(b){
+    var zone = document.getElementById("zone-resultat");
+    zone.innerHTML =
+      '<div class="resultat ok">' +
+        '<strong>Bureau ' + b.n + ' — ' + b.site + ' « ' + b.nom + ' »</strong>' +
+        b.adr + ', Nantes' +
+        '<div class="meta">Vérifiez que c\'est bien le vôtre : le bureau dépend de votre adresse, ' +
+        'pas seulement du quartier.</div>' +
+      '</div>' +
+      '<div class="carte-bloc">' +
+        '<h3 style="margin-top:0">Et maintenant&nbsp;?</h3>' +
+        '<p>Vérifiez votre inscription sur le service officiel. Vous y trouverez aussi ' +
+        'votre numéro national d\'électeur, nécessaire pour une procuration.</p>' +
+        '<button class="secondaire" id="btn-verif-depuis-bureau">Vérifier mon inscription</button>' +
+      '</div>';
+    var bv = document.getElementById("btn-verif-depuis-bureau");
+    if(bv){ bv.addEventListener("click", function(){ aller("verif"); }); }
+  }
+
+  /* ---------- Recherche d'adresse ---------- */
+  document.getElementById("btn-chercher").addEventListener("click", function(){
+    var q = document.getElementById("adresse").value.trim();
+    var zone = document.getElementById("zone-resultat");
+    if(!q){
+      zone.innerHTML = '<div class="resultat attention"><strong>Entrez une adresse</strong>' +
+        'Par exemple : 12 rue de la Bottière, Nantes.</div>';
+      return;
+    }
+    zone.innerHTML = '<div class="resultat"><strong>Recherche…</strong>Un instant.</div>';
+    var url = "https://api-adresse.data.gouv.fr/search/?limit=1&q=" + encodeURIComponent(q);
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.features || !d.features.length){
+        zone.innerHTML = '<div class="resultat attention"><strong>Adresse introuvable</strong>' +
+          'Essayez avec le numéro et le nom de la rue, ou choisissez dans la liste ci-dessous.</div>';
+        return;
+      }
+      var f = d.features[0];
+      var lon = f.geometry.coordinates[0], lat = f.geometry.coordinates[1];
+      var ville = (f.properties.city || "").toLowerCase();
+      if(ville !== "nantes"){
+        zone.innerHTML = '<div class="resultat attention"><strong>Hors périmètre</strong>' +
+          'Cette adresse est à ' + (f.properties.city || "une autre commune") +
+          '. Cette maquette ne couvre que Nantes.</div>';
+        return;
+      }
+      var meilleur = null, dmin = Infinity;
+      bureaux.forEach(function(b){
+        var dx = (b.lon - lon) * Math.cos(lat * Math.PI/180), dy = b.lat - lat;
+        var dist = dx*dx + dy*dy;
+        if(dist < dmin){ dmin = dist; meilleur = b; }
+      });
+      if(meilleur){
+        carte.setView([meilleur.lat, meilleur.lon], 15);
+        afficherBureau(meilleur);
+        zone.insertAdjacentHTML("afterbegin",
+          '<p class="meta">Adresse trouvée : ' + f.properties.label + '</p>');
+      }
+    }).catch(function(){
+      zone.innerHTML = '<div class="resultat attention"><strong>Recherche indisponible</strong>' +
+        'Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste.</div>';
+    });
+  });
+
+  document.getElementById("adresse").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ document.getElementById("btn-chercher").click(); }
+  });
+
+  /* ---------- Génération du dossier d'inscription ---------- */
+  document.getElementById("btn-generer").addEventListener("click", function(){
+    var nom = document.getElementById("i-nom").value.trim();
+    var naiss = document.getElementById("i-naissance").value.trim();
+    var adr = document.getElementById("i-adresse").value.trim();
+    var com = document.getElementById("i-commune").value.trim();
+    var zone = document.getElementById("zone-dossier");
+
+    if(!nom || !adr){
+      zone.innerHTML = '<div class="resultat attention"><strong>Il manque des informations</strong>' +
+        'Le nom et l\'adresse sont nécessaires pour produire le dossier.</div>';
+      return;
+    }
+
+    zone.innerHTML =
+      '<div class="resultat ok"><strong>Votre dossier est prêt</strong>' +
+      'Il n\'est pas envoyé : il reste sur votre écran. Imprimez-le, ou recopiez-le ' +
+      'sur la demande en ligne.</div>' +
+      '<div class="carte-bloc">' +
+        '<h3 style="margin-top:0">Récapitulatif</h3>' +
+        '<p><strong>Nom et prénom :</strong> ' + echapper(nom) + '<br>' +
+        '<strong>Date de naissance :</strong> ' + (naiss ? echapper(naiss) : "à compléter") + '<br>' +
+        '<strong>Adresse :</strong> ' + echapper(adr) + '<br>' +
+        '<strong>Commune :</strong> ' + echapper(com) + '</p>' +
+        '<p class="aide">Ces informations ne sont pas enregistrées. Fermez la page, ' +
+        'elles disparaissent.</p>' +
+        '<button class="secondaire" onclick="window.print()">Imprimer ce récapitulatif</button>' +
+      '</div>' +
+      '<div class="carte-bloc">' +
+        '<h3 style="margin-top:0">À joindre</h3>' +
+        '<ul><li>Justificatif d\'identité (original)</li>' +
+        '<li>Justificatif de domicile de moins de 3 mois (original)</li></ul>' +
+        '<p class="aide">Dépôt en mairie jusqu\'au 12 mars 2027, ou 8 avril 2027 ' +
+        'dans les cas particuliers.</p>' +
+      '</div>';
+  });
+
+  /* ---------- Création de collectif ---------- */
+  document.getElementById("btn-collectif").addEventListener("click", function(){
+    var nom = document.getElementById("c-nom").value.trim();
+    var quartier = document.getElementById("c-quartier").value;
+    var adr = document.getElementById("c-adresse").value.trim();
+    var contact = document.getElementById("c-contact").value.trim();
+    var consent = document.getElementById("c-consent").checked;
+    var zone = document.getElementById("zone-collectif");
+
+    if(!nom || !quartier || !adr || !contact){
+      zone.innerHTML = '<div class="resultat attention"><strong>Il manque des informations</strong>' +
+        'Nom, quartier, adresse et contact sont nécessaires.</div>';
+      return;
+    }
+    if(!consent){
+      zone.innerHTML = '<div class="resultat attention"><strong>Le consentement est requis</strong>' +
+        'Sans votre accord explicite, le contact ne peut pas être conservé. ' +
+        'Cochez la case pour continuer.</div>';
+      return;
+    }
+    zone.innerHTML =
+      '<div class="resultat ok"><strong>Collectif « ' + echapper(nom) + ' » créé</strong>' +
+      'Quartier : ' + echapper(quartier) + '. Statut : actif.' +
+      '<div class="meta">Dans la vraie plateforme, le collectif passerait « inactif » ' +
+      'après 45 jours sans action.</div></div>' +
+      '<div class="carte-bloc">' +
+        '<h3 style="margin-top:0">Ce qui vient de se passer</h3>' +
+        '<p>Dans cette maquette, rien n\'est envoyé nulle part. Aucune donnée n\'a quitté ' +
+        'votre navigateur.</p>' +
+        '<p class="aide">Sur la vraie plateforme : le contact serait stocké séparément ' +
+        'du consentement, avec sa date et un moyen de retrait en un clic.</p>' +
+      '</div>';
+  });
+
+  function echapper(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------- Lien vérification → inscription ---------- */
+  document.getElementById("btn-vers-inscription").addEventListener("click", function(){
+    aller("inscription");
+  });
+
+})();
+</script>
+</body>
+</html>

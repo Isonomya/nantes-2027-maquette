@@ -1,0 +1,9 @@
+{
+  "nom": "Nantes 2027",
+  "note": "Maquette statique. Aucune donnée réelle d'habitant n'est collectée ni transmise.",
+  "sources": {
+    "bureaux": "data.nantesmetropole.fr — découpage géographique des bureaux de vote (200 bureaux, coordonnées)",
+    "participation": "data.nantesmetropole.fr — présidentielle 2022, 1er tour, par bureau",
+    "dateLimite": "service-public.gouv.fr F34240, vérifié le 20 novembre 2026"
+  }
+}
