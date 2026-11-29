@@ -180,7 +180,7 @@ def main():
         print("d'organisation « Members: Read ». Voir l'étape 5 bis.")
 
     # 5 bis. Portée réelle du jeton
-    titre("5 bis", "Le jeton agit-il au niveau du dépôt ou de l'organisation ?")
+    titre("5 bis", "Le champ « permissions » décrit-il le jeton ou le compte ?")
     brut = curl("/repos/" + ORG + "/isonomia", token)
     try:
         r0 = json.loads(brut)
@@ -192,72 +192,83 @@ def main():
         for k in ("admin", "maintain", "push", "triage", "pull"):
             if k in perms:
                 print("   " + k + " : " + str(perms[k]))
-        if perms.get("admin"):
-            print()
-            print("Le jeton a donc les pleins droits SUR CE DÉPÔT.")
-            print("Mais un jeton fin de grain a un seul « propriétaire de")
-            print("ressource ». S'il est rattaché au compte personnel")
-            print(login + ", il ne peut pas agir sur l'organisation")
-            print("elle-même : créer un dépôt, gérer les membres, etc.")
-            print()
-            print("C'est exactement le blocage observé : lecture et écriture")
-            print("possibles sur un dépôt existant, création impossible.")
+        print()
+        print("ATTENTION — piège : ce champ décrit le rôle du COMPTE")
+        print(login + " dans l'organisation, pas les droits du JETON.")
+        print("Un jeton peut afficher admin:true ici et rester en lecture")
+        print("seule. C'est exactement ce qui s'est produit.")
+        print()
+        print("Seul un test d'écriture réel tranche. Voir l'étape 6.")
     else:
         print("Impossible de lire les permissions du dépôt existant.")
         print("Réponse : " + r0.get("message", brut[:200]))
 
     # 6. Capacité de création (lecture seule, on ne crée rien)
-    titre(6, "Le jeton pourrait-il créer un dépôt dans " + ORG + " ?")
+    titre(6, "Le jeton peut-il écrire ? (test réel)")
+    if "--ecrire" in sys.argv:
+        import base64
+        corps = {
+            "message": "Test d'écriture — ce fichier est supprimé aussitôt",
+            "content": base64.b64encode(b"test").decode(),
+        }
+        brut = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
+                    token, method="PUT", body=corps)
+        try:
+            w = json.loads(brut)
+        except Exception:
+            w = {}
+        if "content" in w:
+            print("OK — écriture autorisée. Le fichier témoin a été créé.")
+            sha = w["content"]["sha"]
+            brut2 = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
+                         token, method="DELETE",
+                         body={"message": "Nettoyage", "sha": sha})
+            try:
+                d2 = json.loads(brut2)
+            except Exception:
+                d2 = {}
+            if "commit" in d2:
+                print("     Fichier témoin supprimé. Le dépôt est propre.")
+            else:
+                print("     Attention : le fichier témoin n'a pas pu être supprimé.")
+                print("     Supprime-le à la main : .probe-ecriture")
+            print()
+            print("Tu peux pousser :")
+            print("  git push isonomya main")
+        else:
+            print("REFUS : " + w.get("message", brut[:200]))
+            print()
+            print("Le jeton est en LECTURE SEULE. Deux réglages à corriger")
+            print("sur https://github.com/settings/personal-access-tokens :")
+            print("  1. Repository access : All repositories")
+            print("     (ou ajouter " + ORG + "/" + REPO + " à la sélection)")
+            print("  2. Repository permissions / Contents : Read and write")
+            return 1
+    else:
+        print("Pour tester l'écriture pour de vrai, relance avec :")
+        print("  python test-token.py --ecrire")
+        print()
+        print("Le test crée un fichier témoin puis le supprime aussitôt.")
+        print("C'est la seule façon de savoir : le champ « permissions »")
+        print("de l'API décrit le rôle du COMPTE, pas la portée du JETON.")
+
+    # 7. Le dépôt cible existe-t-il ?
+    titre(7, "Le dépôt " + ORG + "/" + REPO + " existe-t-il ?")
     brut = curl("/repos/" + ORG + "/" + REPO, token)
     try:
         r = json.loads(brut)
     except Exception:
         r = {}
     if "full_name" in r:
-        print("Le dépôt " + ORG + "/" + REPO + " existe déjà.")
-        print("     " + r["html_url"])
-        print()
-        print("Il n'y a donc rien à créer : il suffit de pousser.")
-    elif r.get("status") == "404":
-        print("Le dépôt n'existe pas encore — c'est attendu.")
-        print()
-        if "--creer" in sys.argv:
-            print("Création demandée (--creer)…")
-            corps = {
-                "name": REPO,
-                "description": "Maquette statique de la plateforme Nantes 2027 — "
-                               "périmètre essentiel. Aucune donnée collectée.",
-                "visibility": "public",
-                "auto_init": False,
-                "has_issues": True,
-                "has_wiki": False,
-                "has_projects": False,
-            }
-            brut2 = curl("/orgs/" + ORG + "/repos", token, method="POST", body=corps)
-            try:
-                c = json.loads(brut2)
-            except Exception:
-                c = {}
-            if "full_name" in c:
-                print("CRÉÉ — " + c["html_url"])
-                print()
-                print("Tu peux pousser :")
-                print("  git push isonomya main")
-            else:
-                print("ÉCHEC : " + c.get("message", brut2[:300]))
-                print()
-                print("Le jeton ne peut pas créer de dépôt dans l'organisation.")
-                print("Deux causes : le compte n'est pas Owner, ou le jeton")
-                print("n'a pas la permission « Administration: Read and write ».")
-                return 1
-        else:
-            print("Pour tester la création pour de vrai, relance avec :")
-            print("  python test-token.py --creer")
-            print()
-            print("GitHub n'offre pas de test à blanc : la seule façon de")
-            print("savoir est d'essayer. Le dépôt créé est vide et supprimable.")
+        print("OK — " + r["html_url"])
+        print("     branche par défaut : " + str(r.get("default_branch")))
+        print("     vide : " + ("oui" if r.get("size", 0) == 0 else "non"))
     else:
-        print("Réponse : " + r.get("message", brut[:200]))
+        print("NON — " + r.get("message", brut[:200]))
+        print()
+        print("Crée-le à la main :")
+        print("  https://github.com/organizations/" + ORG + "/repositories/new")
+        print("  nom : " + REPO + " — public — ne rien initialiser")
 
     # Verdict
     titre("✓", "Verdict")

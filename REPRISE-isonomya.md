@@ -4,71 +4,62 @@
 
 ## Diagnostic exact
 
-Le jeton est un **jeton fin de grain rattaché au dépôt `Isonomya/isonomia`**, pas à l'organisation. Preuve mesurée :
+Le dépôt `Isonomya/nantes-2027-maquette` existe (créé le 2026-11-29, vide, public, branche `main`). Le push échoue quand même :
 
-| Test | Résultat | Ce que ça dit |
-|---|---|---|
-| `GET /user` | `megacles` (id 125744953) | Jeton valide |
-| `GET /user/orgs` | `[]` | Aucune appartenance d'organisation visible |
-| `GET /orgs/Isonomya` | 200, 1 dépôt public | L'organisation est lisible publiquement |
-| `GET /orgs/Isonomya/memberships/megacles` | 403 « You must be a member » | Le jeton n'a pas `Members: Read` |
-| `GET /repos/Isonomya/isonomia` → `permissions` | `admin: true, push: true, pull: true` | **Le jeton a les pleins droits sur ce dépôt précis** |
-| `POST /orgs/Isonomya/repos` | 403 « You need admin access to the organization » | Création de dépôt impossible |
-| `POST /repos/isonomya/.../transfer` | 403 « Resource not accessible by personal access token » | Transfert impossible |
-
-**Conclusion** : le jeton est scopé sur un dépôt, pas sur l'organisation. Un jeton fin de grain a un seul propriétaire de ressource ; rattaché à un dépôt, il ne peut pas agir sur l'organisation elle-même.
-
-## Le piège qui a causé « Repository not found »
-
-Le remote pointait vers `https://github.com/Isonomya/nantes-2027-maquette.git~` — avec un tilde final. Corrigé :
-
-```cmd
-git remote set-url isonomya https://github.com/Isonomya/nantes-2027-maquette.git
+```
+remote: Permission to Isonomya/nantes-2027-maquette.git denied to megacles.
+fatal: ... The requested URL returned error: 403
 ```
 
-Le tilde venait d'une frappe dans le terminal. Vérifier avec `git remote -v` avant tout push.
+**Le jeton est en lecture seule.** Preuve : l'écriture échoue sur *tous* les dépôts visibles, y compris ceux du compte personnel.
 
-## Trois voies
+| Test | Résultat |
+|---|---|
+| `GET /user` | `megacles` (id 125744953) — jeton valide |
+| `GET /repos/Isonomya/nantes-2027-maquette` | 200, `permissions: {admin: true, push: true, ...}` |
+| `PUT /repos/Isonomya/nantes-2027-maquette/contents/.probe` | **403 « Resource not accessible by personal access token »** |
+| `PUT /repos/Isonomya/isonomia/contents/.probe` | **403** (même erreur) |
+| `PUT /repos/megacles/starter-workflows/contents/.probe` | **403** (même erreur) |
+| `POST /orgs/Isonomya/repos` | 403 « You need admin access to the organization » |
 
-### Voie A — créer le dépôt à la main (le plus rapide, 1 minute)
+**Ce que ça signifie** : les `permissions` renvoyées par l'API décrivent le rôle du *compte* `megacles` dans l'organisation (il est bien admin), pas les droits du *jeton*. Le jeton lui-même n'a pas la permission `Contents: Read and write`.
 
-1. Ouvrir https://github.com/organizations/Isonomya/repositories/new
-2. Nom : `nantes-2027-maquette` — Visibilité : **Public** (nécessaire pour Pages gratuit)
-3. **Ne rien initialiser** : ni README, ni .gitignore, ni licence. Le dépôt doit être vide.
-4. Puis :
+Deux causes possibles, toutes deux dans la configuration du jeton :
+
+1. **`Contents` est réglé sur `Read`** au lieu de `Read and write`
+2. **`Repository access` est sur « Only select repositories »** et le nouveau dépôt n'est pas dans la sélection
+
+## La correction, en une minute
+
+1. Ouvrir https://github.com/settings/personal-access-tokens
+2. Cliquer sur le jeton utilisé → **Edit**
+3. Vérifier deux champs :
+   - **Repository access** → `All repositories` (ou ajouter `Isonomya/nantes-2027-maquette` à la sélection)
+   - **Permissions → Repository permissions → Contents** → `Read and write`
+4. **Save**, puis relancer :
 
 ```cmd
 cd C:\Users\user\Perso\Isonomia\DeV\maquette
+python test-token.py --ecrire
 git push isonomya main
 ```
 
-5. Activer Pages : Settings → Pages → Source `main` / `/ (root)`
-6. L'adresse devient https://isonomya.github.io/nantes-2027-maquette/
+Le script a maintenant un mode `--ecrire` qui teste réellement l'écriture (crée puis supprime un fichier témoin) avant de tenter le push.
 
-**Pourquoi ça marchera** : le jeton a `admin: true` sur les dépôts de l'organisation. Il ne peut pas *créer* un dépôt, mais il peut *pousser* dans un dépôt existant.
+## Pourquoi le jeton ne peut pas créer de dépôt
 
-### Voie B — refaire le jeton au niveau de l'organisation
+Même avec `Contents: Read and write`, un jeton fin de grain rattaché au compte personnel ne peut pas créer de dépôt dans une organisation. Il faut, dans **Organization permissions**, `Administration: Read and write`. C'est pour ça que la création à la main était la bonne approche — et elle a marché.
 
-1. Vérifier que `megacles` est **Owner** de `Isonomya` (Settings → People)
-2. Créer un jeton sur https://github.com/settings/personal-access-tokens/new avec :
-   - **Resource owner : `Isonomya`** (pas le compte personnel — c'est le point clé)
-   - **Expiration ≤ 366 jours** (l'organisation refuse au-delà, c'est écrit dans le 403)
-   - `Repository access` : All repositories
-   - `Organization permissions` → `Administration: Read and write`
-   - `Repository permissions` → `Contents: Read and write`
-3. Puis `python test-token.py --creer` doit réussir
+## Historique du diagnostic
 
-### Voie C — publier dans le dépôt existant (si A et B échouent)
-
-Le dépôt `Isonomya/isonomia` est le site de l'organisation (branche `gh-pages`). Y ajouter un sous-dossier `nantes-2027/` publierait la maquette sur `isonomia.fr/nantes-2027/`. Le jeton a les droits pour le faire.
-
-**À éviter** : ça mélange la maquette et le site institutionnel, et le déploiement du site pourrait écraser le dossier. À ne faire qu'en dernier recours, et avec l'accord explicite du porteur.
+Les tentatives précédentes avaient conclu à tort que le jeton avait les pleins droits, en lisant le champ `permissions` de la réponse API. Ce champ décrit le rôle du compte, pas la portée du jeton. La correction est dans le script : il teste désormais l'écriture réelle.
 
 ## Le dépôt local est prêt
 
 `C:\Users\user\Perso\Isonomia\DeV\maquette\` contient un dépôt Git complet, branche `main` :
 
 ```
+72391b1  Diagnostic precis : jeton scope sur un depot, pas sur l organisation
 37900fb  Script de test du jeton GitHub et gitignore
 2a58eff  Note de reprise : blocage des droits Isonomya et deux voies de deblocage
 250c9b4  README : sources des donnees, structure, ce que la maquette ne fait pas
@@ -76,7 +67,7 @@ Le dépôt `Isonomya/isonomia` est le site de l'organisation (branche `gh-pages`
 888c5f4  Maquette Nantes 2027 : perimetre essentiel
 ```
 
-Deux remotes : `origin` (isonomya) et `isonomya` (Isonomya, URL corrigée).
+Deux remotes : `origin` (isonomya, fonctionnel) et `isonomya` (Isonomya, URL corrigée, en attente des droits).
 
 ## Le bundle, si le dépôt local disparaît
 
@@ -89,8 +80,9 @@ git remote set-url origin https://github.com/Isonomya/nantes-2027-maquette.git
 git push -u origin main
 ```
 
-## Après le transfert
+## Après le push
 
-- Mettre à jour le README avec la nouvelle adresse Pages
+- Activer Pages : Settings → Pages → Source `main` / `/ (root)`
+- L'adresse devient https://isonomya.github.io/nantes-2027-maquette/
+- Mettre à jour le README avec la nouvelle adresse
 - Décider si `isonomya/nantes-2027-maquette` est supprimé ou conservé comme miroir
-- Si un nom de domaine propre est voulu, l'ajouter dans Settings → Pages → Custom domain
