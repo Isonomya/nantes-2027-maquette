@@ -274,8 +274,9 @@
     padding:.1rem .35rem; flex:0 0 auto; min-width:2.2rem; text-align:center;
   }
   .liste-note{
-    margin:0; padding:.7rem .85rem; font-size:.78rem;
-    color:var(--muted); background:#f8fafc; border-top:1px solid var(--line);
+    margin:.5rem 0 0; padding:.6rem .8rem; font-size:.8rem;
+    color:var(--muted); background:#f8fafc;
+    border:1px solid var(--line); border-radius:var(--r-sm);
   }
 
   /* ---------- How it works ---------- */
@@ -405,6 +406,7 @@
       <label for="filtre-bureau" class="sr">Filtrer les bureaux</label>
       <input type="text" id="filtre-bureau" placeholder="Filtrer par nom d'école…">
       <div class="liste-bureaux" id="liste-bureaux"></div>
+      <p class="liste-note" id="liste-note" hidden></p>
     </div>
 
     <div class="steps">
@@ -793,6 +795,7 @@
 
   var bureaux = [];
   var liste = document.getElementById("liste-bureaux");
+  var noteEl = document.getElementById("liste-note");
 
   function normaliser(r){
     var g = r.geo_point_2d || {};
@@ -844,13 +847,14 @@
     });
     if(n === 0){
       liste.innerHTML = '<p style="padding:.9rem; margin:0; color:#475569; font-size:.88rem">Aucun bureau ne correspond.</p>';
+      noteEl.hidden = true;
       return;
     }
     if(total > n){
-      var note = document.createElement("p");
-      note.className = "liste-note";
-      note.textContent = n + " bureaux affichés sur " + total + ". Affinez la recherche pour voir les autres.";
-      liste.appendChild(note);
+      noteEl.textContent = n + " bureaux affichés sur " + total + ". Affinez la recherche pour voir les autres.";
+      noteEl.hidden = false;
+    } else {
+      noteEl.hidden = true;
     }
   }
 
