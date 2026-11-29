@@ -37,7 +37,7 @@ Dates carry their source and verification date on screen.
 
 Every external link in the mockup opens in a new tab (`target="_blank"`) and carries `rel="noopener noreferrer"`. A small arrow marks them so the reader knows the click leaves the page.
 
-The nine links, all checked reachable on 2026-11-29:
+The ten links, all checked reachable on 2026-11-29:
 
 | Link | Status |
 |---|---|
@@ -45,6 +45,7 @@ The nine links, all checked reachable on 2026-11-29:
 | `inscription.elections.interieur.gouv.fr` | 403 to a script, opens normally in a browser |
 | `www.maprocuration.gouv.fr` | 403 to a script, opens normally in a browser |
 | `service-public.gouv.fr` F34240, F1604, R51788, R58939, R16024 | 200 |
+| `sig.ville.gouv.fr/territoire/44109` | 200 |
 | `unpkg.com` Leaflet CSS and JS | 200 |
 
 The three 403 responses come from a bot filter on the Ministry of the Interior sites: they reject `curl` but serve the page to a real browser, verified by opening each one. They are not broken links.
