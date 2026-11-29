@@ -18,24 +18,25 @@ Le jeton fin de grain est en **lecture seule** : l'écriture échoue sur tous le
 
 **La solution qui a fonctionné : SSH.** La clé `~/.ssh/megacles_ed25519` s'authentifie comme `megacles` et porte les droits du compte, pas ceux d'un jeton bridé.
 
+Le `~/.ssh/config` contient déjà un alias dédié :
+
+```
+Host megacles-isonomia
+   HostName github.com
+   User git
+   IdentityFile ~/.ssh/megacles_ed25519
+   IdentitiesOnly yes
+```
+
+Le remote l'utilise, ce qui évite toute variable d'environnement :
+
 ```cmd
 cd C:\Users\user\Perso\Isonomia\DeV\maquette
-git remote set-url isonomya git@github.com:Isonomya/nantes-2027-maquette.git
-set GIT_SSH_COMMAND=ssh -i "%USERPROFILE%\.ssh\megacles_ed25519" -o IdentitiesOnly=yes
+git remote set-url isonomya git@megacles-isonomia:Isonomya/nantes-2027-maquette.git
 git push isonomya main
 ```
 
-Résultat : `* [new branch] main -> main`, puis `e5a7256..7f9b18b main -> main`.
-
-**Pour ne plus avoir à passer `GIT_SSH_COMMAND`**, ajouter au `~/.ssh/config` :
-
-```
-Host github.com
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/megacles_ed25519
-  IdentitiesOnly yes
-```
+Résultat : `* [new branch] main -> main`, puis `7f9b18b..341e2f1 main -> main`, et `Everything up-to-date` au push suivant.
 
 ## Ce qui reste : activer Pages (un clic)
 
