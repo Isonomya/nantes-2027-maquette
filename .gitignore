@@ -1,0 +1,13 @@
+# Jeton GitHub — ne jamais committer
+.token
+*.token
+.env
+
+# Sorties de test
+payload.json
+b64.txt
+*.b64
+
+# Système
+Thumbs.db
+.DS_Store
