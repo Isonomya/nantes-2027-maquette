@@ -60,10 +60,11 @@ bureaux.json    the 200 Nantes polling stations, raw open data
 bureaux.js      the same data, embedded (fallback when the API is unavailable)
 meta.json       data provenance
 README.md       documentation for humans
-test-token.py   GitHub diagnostic tool, unrelated to the mockup
 AGENTS.md       this file
 .github/workflows/pages.yml   automatic deployment to GitHub Pages
 ```
+
+Local-only files, listed in `.gitignore` and never published: `test-token.py` (GitHub token diagnostic), `REPRISE-isonomya.md` (working notes), `nantes-2027-maquette.bundle` (Git backup).
 
 **`index.html` is deliberately self-contained.** No build, no bundler, no `node_modules`, no compilation step. An agent wanting to add a dependency must first ask whether it is really necessary: so far the answer has always been no.
 

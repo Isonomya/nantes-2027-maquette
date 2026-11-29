@@ -1,17 +1,20 @@
-# Jeton GitHub — ne jamais committer
+# GitHub token - never commit
 .token
 *.token
 .env
 
-# Sorties de test
+# Test outputs
 payload.json
 b64.txt
 *.b64
 
-# Système
+# System
 Thumbs.db
 .DS_Store
 
-# Notes de travail locales — ne pas publier
+# Local working notes - do not publish
 REPRISE-isonomya.md
 nantes-2027-maquette.bundle
+
+# Local tooling - not part of the mockup
+test-token.py

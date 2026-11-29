@@ -47,7 +47,6 @@ bureaux.json    the 200 stations, raw open data
 bureaux.js      the same data, embedded for the offline fallback
 meta.json       data provenance
 AGENTS.md       instructions for AI agents
-test-token.py   GitHub token diagnostic tool
 .github/workflows/pages.yml   automatic deployment
 ```
 
