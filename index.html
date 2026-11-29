@@ -74,6 +74,9 @@
     font-size:.78rem; color:var(--gris); border-top:1px dotted var(--bord);
     padding-top:.4rem; margin-top:.6rem;
   }
+  .source a{color:var(--bleu-clair); text-decoration:underline}
+  /* External links open in a new tab: mark them so the reader knows. */
+  a[target="_blank"]::after{content:" \2197"; font-size:.85em}
   ul{padding-left:1.2rem; margin:.5rem 0}
   li{margin:.35rem 0}
   nav{
@@ -160,19 +163,24 @@
     <p>La vérification se fait sur le service de l'État « Ma situation électorale ».
        Il vous donne votre inscription, votre bureau, votre numéro national d'électeur
        et vos procurations en cours.</p>
-    <p><a href="https://situation.elections.interieur.gouv.fr/" target="_blank" rel="noopener">
+    <p><a href="https://situation.elections.interieur.gouv.fr/" target="_blank" rel="noopener noreferrer">
       Ouvrir Ma situation électorale</a></p>
     <p class="aide">Connexion avec FranceConnect ou avec des identifiants « Ma-situation-électorale ».</p>
-    <div class="source">Source : service-public.gouv.fr, page R51788, vérifiée le 18 juin 2026.</div>
+    <div class="source">Source :
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R51788" target="_blank" rel="noopener noreferrer">service-public.gouv.fr, page R51788</a>,
+      vérifiée le 18 juin 2026.</div>
   </div>
 
   <div class="carte-bloc">
     <h3 style="margin-top:0">Si vous n'êtes pas inscrit</h3>
     <p>Deux voies existent, et elles ont la même date limite depuis le 1<sup>er</sup> juillet 2026 :</p>
     <ul>
-      <li><strong>En ligne</strong> — demande sur <em>inscription.elections.interieur.gouv.fr</em>,
+      <li><strong>En ligne</strong> — demande sur
+          <a href="https://inscription.elections.interieur.gouv.fr/" target="_blank" rel="noopener noreferrer">inscription.elections.interieur.gouv.fr</a>,
           avec FranceConnect ou une adresse e-mail.</li>
-      <li><strong>En mairie</strong> — formulaire Cerfa 12669*02, à remplir et déposer.</li>
+      <li><strong>En mairie</strong> — formulaire
+          <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R16024" target="_blank" rel="noopener noreferrer">Cerfa 12669*02</a>,
+          à remplir et déposer.</li>
     </ul>
     <button id="btn-vers-inscription">Préparer mon dossier d'inscription</button>
   </div>
@@ -224,7 +232,10 @@
        d'électricité, de gaz ou de téléphone fixe à votre nom, attestation d'assurance
        habitation, quittance de loyer non manuscrite, bulletin de salaire ou de pension,
        ou redevance d'enlèvement des ordures ménagères.</p>
-    <div class="source">Source : service-public.gouv.fr, pages F34240 et R16024,
+    <div class="source">Source :
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">service-public.gouv.fr, page F34240</a>
+      et
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R16024" target="_blank" rel="noopener noreferrer">page R16024</a>,
       vérifiées le 20 novembre 2026.</div>
   </div>
 
@@ -274,9 +285,12 @@
       <li><strong>Papier</strong> — formulaire à imprimer, pour les électeurs de
           Nouvelle-Calédonie.</li>
     </ul>
-    <p><a href="https://www.maprocuration.gouv.fr/" target="_blank" rel="noopener">
+    <p><a href="https://www.maprocuration.gouv.fr/" target="_blank" rel="noopener noreferrer">
       Ouvrir Maprocuration</a></p>
-    <div class="source">Source : service-public.gouv.fr, pages F1604 et R58939,
+    <div class="source">Source :
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1604" target="_blank" rel="noopener noreferrer">service-public.gouv.fr, page F1604</a>
+      et
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R58939" target="_blank" rel="noopener noreferrer">page R58939</a>,
       vérifiées le 20 novembre 2026.</div>
   </div>
 
