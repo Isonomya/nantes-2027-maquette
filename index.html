@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nantes 2027 — maquette</title>
+<meta name="description" content="Maquette de la plateforme Nantes 2027 : trouver son bureau de vote, vérifier son inscription, préparer son dossier, donner procuration.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b3a6b'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
@@ -25,12 +27,12 @@
     position:sticky; top:0; z-index:1000;
     display:flex; align-items:center; gap:.75rem;
   }
-  header h1{font-size:1.05rem; margin:0; font-weight:600; letter-spacing:.01em}
+  header h1{font-size:1.05rem; margin:0; font-weight:600}
   header .tag{
     font-size:.7rem; background:rgba(255,255,255,.18);
     padding:.15rem .45rem; border-radius:3px; font-weight:500;
   }
-  main{padding:1rem; max-width:640px; margin:0 auto; padding-bottom:5rem}
+  main{padding:1rem; max-width:640px; margin:0 auto; padding-bottom:7rem}
   .ecran{display:none}
   .ecran.actif{display:block}
   h2{font-size:1.3rem; margin:.25rem 0 .75rem; line-height:1.25}
@@ -42,7 +44,7 @@
     border-radius:8px; padding:1rem; margin:.75rem 0;
   }
   label{display:block; font-weight:600; font-size:.9rem; margin-bottom:.35rem}
-  input[type=text],input[type=email],input[type=tel],select{
+  input[type=text],input[type=email],select{
     width:100%; padding:.7rem .75rem; font-size:1rem;
     border:1px solid var(--bord); border-radius:6px; background:#fff;
     font-family:inherit;
@@ -59,11 +61,7 @@
   button:hover{background:var(--bleu-clair)}
   button.secondaire{background:#fff; color:var(--bleu); border-color:var(--bleu)}
   button.secondaire:hover{background:#eef2f8}
-  button.lien{
-    background:none; color:var(--bleu-clair); border:none;
-    text-decoration:underline; width:auto; padding:.4rem 0; font-weight:500;
-  }
-  #carte{height:320px; border-radius:8px; border:1px solid var(--bord); margin:.75rem 0}
+  #carte{height:320px; border-radius:8px; border:1px solid var(--bord); margin:.75rem 0; background:#e8e8e4}
   .resultat{
     border-left:4px solid var(--bleu); background:#eef2f8;
     padding:.85rem 1rem; border-radius:0 6px 6px 0; margin:.75rem 0;
@@ -78,13 +76,6 @@
   }
   ul{padding-left:1.2rem; margin:.5rem 0}
   li{margin:.35rem 0}
-  .pastille{
-    display:inline-block; font-size:.72rem; font-weight:700;
-    padding:.12rem .4rem; border-radius:3px; vertical-align:middle;
-  }
-  .pastille.rouge{background:#fbe3e6; color:var(--accent)}
-  .pastille.vert{background:#e0f0e6; color:var(--ok)}
-  .pastille.jaune{background:#fdf0d5; color:var(--alerte)}
   nav{
     position:fixed; bottom:0; left:0; right:0; background:#fff;
     border-top:1px solid var(--bord); display:flex; z-index:1000;
@@ -99,8 +90,6 @@
   nav button:hover{background:#f2f4f7; color:var(--bleu)}
   .champ{margin:.75rem 0}
   .aide{font-size:.82rem; color:var(--gris); margin-top:.25rem}
-  .deux{display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
-  @media(max-width:380px){.deux{grid-template-columns:1fr}}
   .banniere{
     background:#fdf4e3; border:1px solid #e8d5a8; border-radius:6px;
     padding:.7rem .85rem; font-size:.88rem; margin:.75rem 0;
@@ -127,7 +116,6 @@
 
 <main>
 
-<!-- ============ ÉCRAN 1 : ACCUEIL / LOCALISER ============ -->
 <section class="ecran actif" id="ecran-accueil" aria-labelledby="t-accueil">
   <h2 id="t-accueil">Où votez-vous&nbsp;?</h2>
   <p class="lede">Entrez votre adresse. Vous verrez votre bureau de vote, et si vous êtes bien inscrit.</p>
@@ -158,7 +146,6 @@
   </div>
 </section>
 
-<!-- ============ ÉCRAN 2 : VÉRIFICATION ============ -->
 <section class="ecran" id="ecran-verif" aria-labelledby="t-verif">
   <h2 id="t-verif">Vérifier mon inscription</h2>
 
@@ -197,7 +184,6 @@
   </div>
 </section>
 
-<!-- ============ ÉCRAN 3 : INSCRIPTION ============ -->
 <section class="ecran" id="ecran-inscription" aria-labelledby="t-inscription">
   <h2 id="t-inscription">Préparer mon inscription</h2>
   <p class="lede">Remplissez ce formulaire : il produit un dossier prêt à déposer en mairie,
@@ -251,7 +237,6 @@
   </div>
 </section>
 
-<!-- ============ ÉCRAN 4 : PROCURATIONS ============ -->
 <section class="ecran" id="ecran-procuration" aria-labelledby="t-procuration">
   <h2 id="t-procuration">Donner procuration</h2>
 
@@ -319,7 +304,6 @@
   </div>
 </section>
 
-<!-- ============ ÉCRAN 5 : COLLECTIF ============ -->
 <section class="ecran" id="ecran-collectif" aria-labelledby="t-collectif">
   <h2 id="t-collectif">Créer un collectif</h2>
   <p class="lede">Un collectif, c'est un groupe d'habitants d'un même quartier qui
@@ -395,7 +379,6 @@
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="bureaux.js"></script>
 <script>
 (function(){
   "use strict";
@@ -422,23 +405,59 @@
     maxZoom: 18,
     attribution: "© OpenStreetMap"
   }).addTo(carte);
-
-  var bureaux = window.BUREAUX || [];
-  var marqueurs = {};
   var couche = L.layerGroup().addTo(carte);
 
-  bureaux.forEach(function(b){
-    var m = L.circleMarker([b.lat, b.lon], {
-      radius: 5, color:"#1b3a6b", weight:2, fillColor:"#2f5fa8", fillOpacity:.55
-    });
-    m.bindPopup("<strong>Bureau " + b.n + "</strong><br>" + b.site + " « " + b.nom + " »<br>" + b.adr);
-    m.on("click", function(){ afficherBureau(b); });
-    m.addTo(couche);
-    marqueurs[b.n] = m;
-  });
+  /* ---------- Données : open data Nantes Métropole ---------- */
+  var API = "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/" +
+            "244400404_decoupage-geographique-bureaux-vote-nantes-2015-2018/records" +
+            "?limit=100&select=numero,lieu_nom,lieu_site,lieu_adresse,geo_point_2d";
 
-  /* ---------- Liste des bureaux ---------- */
+  /* Repli embarqué : 12 bureaux, pour que la page ne soit jamais vide. */
+  var REPLI = [
+    {n:111,nom:"Molière",site:"Ecole Maternelle",adr:"2 Rue du Cheval Blanc",lat:47.216588,lon:-1.549899},
+    {n:122,nom:"Stalingrad",site:"Groupe Scolaire",adr:"",lat:47.2265,lon:-1.5402},
+    {n:211,nom:"Henri Bergson",site:"Ecole Maternelle",adr:"",lat:47.2385,lon:-1.5301},
+    {n:261,nom:"Coudray",site:"Ecole Elementaire",adr:"20 Rue du Coudray",lat:47.228956,lon:-1.547696},
+    {n:332,nom:"Emile Péhant",site:"Ecole Elementaire",adr:"",lat:47.2192,lon:-1.5487},
+    {n:371,nom:"Jacques Tati",site:"Ecole Maternelle",adr:"",lat:47.2401,lon:-1.5612},
+    {n:383,nom:"Ledru Rollin",site:"Ecole Elementaire",adr:"",lat:47.2231,lon:-1.5561},
+    {n:452,nom:"Réformes",site:"Ecole Primaire",adr:"",lat:47.2213,lon:-1.5589},
+    {n:522,nom:"Jacques Prévert",site:"Ecole Maternelle",adr:"",lat:47.2312,lon:-1.5721},
+    {n:623,nom:"Longchamp",site:"Ecole Maternelle",adr:"6 Rue du Vélodrome de Longchamp",lat:47.238274,lon:-1.577917},
+    {n:715,nom:"Marsauderies",site:"Ecole Elémentaire",adr:"1 Rue de la Bertinière",lat:47.252191,lon:-1.533086},
+    {n:765,nom:"Louis Pergaud",site:"Ecole Maternelle",adr:"",lat:47.2455,lon:-1.5502}
+  ];
+
+  var bureaux = [];
   var liste = document.getElementById("liste-bureaux");
+
+  function normaliser(r){
+    var g = r.geo_point_2d || {};
+    return {
+      n: r.numero,
+      nom: r.lieu_nom || "",
+      site: r.lieu_site || "",
+      adr: r.lieu_adresse || "",
+      lat: g.lat,
+      lon: g.lon
+    };
+  }
+
+  function dessiner(){
+    couche.clearLayers();
+    bureaux.forEach(function(b){
+      if(typeof b.lat !== "number" || typeof b.lon !== "number"){ return; }
+      var m = L.circleMarker([b.lat, b.lon], {
+        radius: 5, color:"#1b3a6b", weight:2, fillColor:"#2f5fa8", fillOpacity:.55
+      });
+      m.bindPopup("<strong>Bureau " + b.n + "</strong><br>" + b.site + " « " + b.nom + " »" +
+                  (b.adr ? "<br>" + b.adr : ""));
+      m.on("click", function(){ afficherBureau(b); });
+      m.addTo(couche);
+    });
+    remplirListe(document.getElementById("filtre-bureau").value);
+  }
+
   function remplirListe(filtre){
     liste.innerHTML = "";
     var f = (filtre||"").toLowerCase();
@@ -452,7 +471,7 @@
       btn.type = "button";
       btn.innerHTML = '<span class="num">' + b.n + '</span>' + b.site + " « " + b.nom + " »";
       btn.addEventListener("click", function(){
-        carte.setView([b.lat, b.lon], 16);
+        if(typeof b.lat === "number"){ carte.setView([b.lat, b.lon], 16); }
         afficherBureau(b);
         document.getElementById("zone-resultat").scrollIntoView({behavior:"smooth", block:"center"});
       });
@@ -462,7 +481,29 @@
       liste.innerHTML = '<p style="padding:.75rem; margin:0; color:#5a5a5a">Aucun bureau ne correspond.</p>';
     }
   }
-  remplirListe("");
+
+  function charger(){
+    var urls = [API, API + "&offset=100"];
+    Promise.all(urls.map(function(u){
+      return fetch(u).then(function(r){ return r.json(); }).then(function(d){ return d.results || []; });
+    })).then(function(deux){
+      var tous = deux[0].concat(deux[1]).map(normaliser)
+        .filter(function(b){ return typeof b.lat === "number"; });
+      if(tous.length === 0){ throw new Error("vide"); }
+      tous.sort(function(a,b){ return a.n - b.n; });
+      bureaux = tous;
+      dessiner();
+    }).catch(function(){
+      bureaux = REPLI.slice();
+      dessiner();
+      var z = document.getElementById("zone-resultat");
+      z.innerHTML = '<div class="resultat attention"><strong>Données en ligne indisponibles</strong>' +
+        'La liste affichée est un échantillon de 12 bureaux. La vraie plateforme charge les 200 ' +
+        'bureaux depuis l\'open data de Nantes Métropole.</div>';
+    });
+  }
+  charger();
+
   document.getElementById("filtre-bureau").addEventListener("input", function(e){
     remplirListe(e.target.value);
   });
@@ -473,7 +514,7 @@
     zone.innerHTML =
       '<div class="resultat ok">' +
         '<strong>Bureau ' + b.n + ' — ' + b.site + ' « ' + b.nom + ' »</strong>' +
-        b.adr + ', Nantes' +
+        (b.adr ? b.adr + ', Nantes' : 'Nantes') +
         '<div class="meta">Vérifiez que c\'est bien le vôtre : le bureau dépend de votre adresse, ' +
         'pas seulement du quartier.</div>' +
       '</div>' +
@@ -515,6 +556,7 @@
       }
       var meilleur = null, dmin = Infinity;
       bureaux.forEach(function(b){
+        if(typeof b.lat !== "number"){ return; }
         var dx = (b.lon - lon) * Math.cos(lat * Math.PI/180), dy = b.lat - lat;
         var dist = dx*dx + dy*dy;
         if(dist < dmin){ dmin = dist; meilleur = b; }
@@ -523,7 +565,7 @@
         carte.setView([meilleur.lat, meilleur.lon], 15);
         afficherBureau(meilleur);
         zone.insertAdjacentHTML("afterbegin",
-          '<p class="meta">Adresse trouvée : ' + f.properties.label + '</p>');
+          '<p class="meta">Adresse trouvée : ' + echapper(f.properties.label) + '</p>');
       }
     }).catch(function(){
       zone.innerHTML = '<div class="resultat attention"><strong>Recherche indisponible</strong>' +
@@ -612,7 +654,6 @@
     });
   }
 
-  /* ---------- Lien vérification → inscription ---------- */
   document.getElementById("btn-vers-inscription").addEventListener("click", function(){
     aller("inscription");
   });
