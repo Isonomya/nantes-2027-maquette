@@ -79,7 +79,7 @@ Open `index.html` in a browser. That is all. No server needed.
 To test with real network calls (geocoding, open data), serve the file over HTTP rather than `file://`:
 
 ```cmd
-cd C:\Users\user\Perso\Isonomia\DeV\maquette
+cd path\to\maquette
 python -m http.server 8000
 ```
 
@@ -235,7 +235,7 @@ The audience browses on a phone, often on poor 4G. Every change is checked at 37
 
 ## Wider project context
 
-This repository is the mockup. The specification corpus lives next to it, in `C:\Users\user\Perso\Isonomia\DeV\`:
+This repository is the mockup. The specification corpus lives in a sibling directory of the local working copy, outside this repository:
 
 | File | Content |
 |---|---|
