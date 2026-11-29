@@ -52,8 +52,10 @@ def curl(path, token, method="GET", body=None, head=False):
 
 
 def lire_jeton():
-    if len(sys.argv) > 1:
-        return sys.argv[1].strip()
+    # Les options (--creer) ne sont pas des jetons : on les ignore.
+    for arg in sys.argv[1:]:
+        if not arg.startswith("-"):
+            return arg.strip()
     env = os.environ.get("GITHUB_TOKEN_NEW", "").strip()
     if env:
         return env
@@ -172,6 +174,37 @@ def main():
             print("propriétaire crée le dépôt à la main.")
     else:
         print("REFUS : " + m.get("message", brut[:200]))
+        print()
+        print("Ce refus ne veut pas forcément dire que le compte n'est pas")
+        print("membre. Il veut dire que le jeton n'a pas la permission")
+        print("d'organisation « Members: Read ». Voir l'étape 5 bis.")
+
+    # 5 bis. Portée réelle du jeton
+    titre("5 bis", "Le jeton agit-il au niveau du dépôt ou de l'organisation ?")
+    brut = curl("/repos/" + ORG + "/isonomia", token)
+    try:
+        r0 = json.loads(brut)
+    except Exception:
+        r0 = {}
+    perms = r0.get("permissions") or {}
+    if perms:
+        print("Sur le dépôt existant " + ORG + "/isonomia :")
+        for k in ("admin", "maintain", "push", "triage", "pull"):
+            if k in perms:
+                print("   " + k + " : " + str(perms[k]))
+        if perms.get("admin"):
+            print()
+            print("Le jeton a donc les pleins droits SUR CE DÉPÔT.")
+            print("Mais un jeton fin de grain a un seul « propriétaire de")
+            print("ressource ». S'il est rattaché au compte personnel")
+            print(login + ", il ne peut pas agir sur l'organisation")
+            print("elle-même : créer un dépôt, gérer les membres, etc.")
+            print()
+            print("C'est exactement le blocage observé : lecture et écriture")
+            print("possibles sur un dépôt existant, création impossible.")
+    else:
+        print("Impossible de lire les permissions du dépôt existant.")
+        print("Réponse : " + r0.get("message", brut[:200]))
 
     # 6. Capacité de création (lecture seule, on ne crée rien)
     titre(6, "Le jeton pourrait-il créer un dépôt dans " + ORG + " ?")
