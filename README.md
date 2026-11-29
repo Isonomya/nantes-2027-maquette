@@ -1,57 +1,74 @@
 # nantes-2027-maquette
 
-Maquette statique de la plateforme Nantes 2027 — périmètre essentiel : trouver son bureau de vote, vérifier son inscription, préparer son dossier d'inscription, donner procuration, créer un collectif.
+Static mockup of the Nantes 2027 platform, essential scope: find your polling station, check your registration, prepare your registration file, give a proxy vote, create a local collective.
 
-**Aucune donnée n'est collectée.** Rien n'est envoyé nulle part : tout se passe dans le navigateur.
+**No data is collected.** Nothing is sent anywhere: everything happens in the browser.
 
-## Voir la maquette
+## See the mockup
 
-- **En ligne : https://isonomya.github.io/nantes-2027-maquette/**
-- Miroir : https://isonomya.github.io/nantes-2027-maquette/
-- En local : ouvrir `index.html` dans un navigateur. Aucun serveur n'est nécessaire.
+- **Live: https://isonomya.github.io/nantes-2027-maquette/**
+- Mirror: https://isonomya.github.io/nantes-2027-maquette/
+- Locally: open `index.html` in a browser. No server needed.
 
-Le déploiement est automatique : chaque `git push` sur `main` republie le site via `.github/workflows/pages.yml`.
+Deployment is automatic: every `git push` on `main` republishes the site through `.github/workflows/pages.yml`.
 
-## Ce que contient la maquette
+## What the mockup contains
 
-| Écran | Ce qu'il fait |
+| Screen | What it does |
 |---|---|
-| Où voter | Saisie d'adresse, géocodage réel, calcul du bureau de vote le plus proche, carte des 200 bureaux de Nantes, liste filtrable |
-| Vérifier | Mention « voter sans carte électorale », lien vers Ma situation électorale, les deux voies d'inscription |
-| S'inscrire | Formulaire qui produit un récapitulatif imprimable, avec les pièces à joindre et la date limite |
-| Procuration | Plafonds, qui peut être mandataire, les trois voies, visite à domicile, durée de validité |
-| Collectif | Création avec consentement obligatoire, quartier parmi les 12 QPV |
+| Where to vote | Address input, real geocoding, nearest polling station lookup, map of the 200 Nantes stations, filterable list |
+| Check | "You can vote without your voter card" notice, link to the official service, the two registration routes |
+| Register | Form producing a printable summary, with the documents to bring and the deadline |
+| Proxy | Limits, who can hold a proxy, the three routes, home visit, validity period |
+| Collective | Creation with mandatory consent, neighbourhood among the 12 QPV |
 
-## Sources des données
+## Data sources
 
-| Donnée | Source | Licence |
+| Data | Source | Licence |
 |---|---|---|
-| Bureaux de vote (200, avec coordonnées) | `data.nantesmetropole.fr` — découpage géographique des bureaux de vote | Licence Ouverte |
-| Géocodage d'adresse | `api-adresse.data.gouv.fr` — API Adresse de l'État | Licence Ouverte |
-| Fond de carte | OpenStreetMap via Leaflet | ODbL |
-| Dates et règles électorales | `service-public.gouv.fr` (F34240, F1604, R51788, R58939, R16024) | — |
+| Polling stations (200, with coordinates) | `data.nantesmetropole.fr`, geographic division of polling stations | Licence Ouverte |
+| Address geocoding | `api-adresse.data.gouv.fr`, the State address API | Licence Ouverte |
+| Base map | OpenStreetMap via Leaflet | ODbL |
+| Electoral dates and rules | `service-public.gouv.fr` (F34240, F1604, R51788, R58939, R16024) | — |
 
-Les dates portent leur source et leur date de vérification à l'écran.
+Dates carry their source and verification date on screen.
 
-## Ce que la maquette ne fait pas
+## What the mockup does not do
 
-- Elle n'enregistre aucun contact, aucune adresse, aucune donnée personnelle.
-- Elle n'appelle aucun service officiel : elle oriente vers eux par des liens.
-- Elle ne remplace pas le Cerfa 12669*02 ni la demande en ligne officielle.
+- It stores no contact, no address, no personal data.
+- It calls no official service: it links to them.
+- It does not replace form Cerfa 12669\*02 or the official online application.
 
-## Structure
+## Layout
 
 ```
-index.html      la maquette entière (HTML, CSS, JS inline)
-bureaux.json    les 200 bureaux, données brutes de l'open data
-bureaux.js      les mêmes données, embarquées pour le repli hors ligne
-meta.json       la provenance des données
+index.html      the whole mockup (HTML, CSS, inline JS)
+bureaux.json    the 200 stations, raw open data
+bureaux.js      the same data, embedded for the offline fallback
+meta.json       data provenance
+AGENTS.md       instructions for AI agents
+test-token.py   GitHub token diagnostic tool
+.github/workflows/pages.yml   automatic deployment
 ```
 
-## Développement
+## Development
 
-Le fichier `index.html` est autonome : pas de build, pas de dépendance à installer. Les seules ressources externes sont Leaflet (CDN) et les deux API publiques.
+`index.html` is self-contained: no build, no dependency to install. The only external resources are Leaflet (CDN) and the two public APIs.
 
-## Contexte
+To test with real network calls, serve over HTTP:
 
-Cette maquette sert à tester le parcours auprès d'habitants d'un quartier avant d'engager le développement réel. Elle correspond au périmètre essentiel décrit dans le corpus de spécifications (`spec-interface-2027.md`, `spec-couts.md`).
+```cmd
+python -m http.server 8000
+```
+
+Then open http://localhost:8000/
+
+## Conventions
+
+- Code comments, commit messages, branch names and technical docs are in **English**.
+- User-facing text in the mockup is in **French**.
+- See `AGENTS.md` for the full set of rules.
+
+## Context
+
+This mockup exists to test the journey with residents of a Nantes neighbourhood before committing to real development. It covers the essential scope described in the specification corpus (`spec-interface-2027.md`, `spec-couts.md`).

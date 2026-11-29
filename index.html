@@ -399,7 +399,7 @@
     b.addEventListener("click", function(){ aller(b.dataset.ecran); });
   });
 
-  /* ---------- Carte ---------- */
+  /* ---------- Map ---------- */
   var carte = L.map("carte", { scrollWheelZoom:false }).setView([47.225, -1.553], 12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
@@ -407,12 +407,12 @@
   }).addTo(carte);
   var couche = L.layerGroup().addTo(carte);
 
-  /* ---------- Données : open data Nantes Métropole ---------- */
+  /* ---------- Data: Nantes Métropole open data ---------- */
   var API = "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/" +
             "244400404_decoupage-geographique-bureaux-vote-nantes-2015-2018/records" +
             "?limit=100&select=numero,lieu_nom,lieu_site,lieu_adresse,geo_point_2d";
 
-  /* Repli embarqué : 12 bureaux, pour que la page ne soit jamais vide. */
+  /* Embedded fallback: 12 stations, so the page is never empty. */
   var REPLI = [
     {n:111,nom:"Molière",site:"Ecole Maternelle",adr:"2 Rue du Cheval Blanc",lat:47.216588,lon:-1.549899},
     {n:122,nom:"Stalingrad",site:"Groupe Scolaire",adr:"",lat:47.2265,lon:-1.5402},
@@ -508,7 +508,7 @@
     remplirListe(e.target.value);
   });
 
-  /* ---------- Affichage d'un bureau ---------- */
+  /* ---------- Display one polling station ---------- */
   function afficherBureau(b){
     var zone = document.getElementById("zone-resultat");
     zone.innerHTML =
@@ -528,7 +528,7 @@
     if(bv){ bv.addEventListener("click", function(){ aller("verif"); }); }
   }
 
-  /* ---------- Recherche d'adresse ---------- */
+  /* ---------- Address search ---------- */
   document.getElementById("btn-chercher").addEventListener("click", function(){
     var q = document.getElementById("adresse").value.trim();
     var zone = document.getElementById("zone-resultat");
@@ -577,7 +577,7 @@
     if(e.key === "Enter"){ document.getElementById("btn-chercher").click(); }
   });
 
-  /* ---------- Génération du dossier d'inscription ---------- */
+  /* ---------- Registration file generation ---------- */
   document.getElementById("btn-generer").addEventListener("click", function(){
     var nom = document.getElementById("i-nom").value.trim();
     var naiss = document.getElementById("i-naissance").value.trim();
@@ -614,7 +614,7 @@
       '</div>';
   });
 
-  /* ---------- Création de collectif ---------- */
+  /* ---------- Collective creation ---------- */
   document.getElementById("btn-collectif").addEventListener("click", function(){
     var nom = document.getElementById("c-nom").value.trim();
     var quartier = document.getElementById("c-quartier").value;

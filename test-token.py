@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
-Teste un jeton GitHub contre les droits dont la maquette Nantes 2027 a besoin.
+Check a GitHub token against the permissions the Nantes 2027 mockup needs.
 
-Usage :
-    python test-token.py                  # lit le jeton dans .token ou GITHUB_TOKEN_NEW
-    python test-token.py ghp_xxxxx        # jeton passé en argument
+Usage:
+    python test-token.py                  # reads the token from .token or GITHUB_TOKEN_NEW
+    python test-token.py ghp_xxxxx        # token passed as an argument
+    python test-token.py --ecrire         # also performs a real write test
 
-Ce que le script vérifie, dans l'ordre :
-  1. Le jeton est valide et à qui il appartient
-  2. Ses portées (scopes) déclarées
-  3. Les organisations dont il voit l'appartenance
-  4. L'accès en lecture à l'organisation Isonomya
-  5. Le rôle dans Isonomya
-  6. La capacité à créer un dépôt dans Isonomya (test à blanc, sans créer)
+What the script checks, in order:
+  1. The token is valid and who it belongs to
+  2. Its declared scopes
+  3. The organisations whose membership it can see
+  4. Read access to the Isonomya organisation
+  5. The account role in Isonomya
+  6. Whether the token can actually write (real test, opt-in)
+  7. Whether the target repository exists
 
-Le script ne crée rien. Il ne fait que lire.
+The script creates nothing unless --ecrire is passed, and then it removes
+the probe file immediately.
 """
 
 import json
@@ -22,8 +25,8 @@ import os
 import subprocess
 import sys
 
-# La console Windows est en cp1252 : on force UTF-8 pour éviter les plantages
-# sur les caractères accentués et les flèches.
+# The Windows console defaults to cp1252: force UTF-8 so accented characters
+# and arrows do not crash the output.
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -36,8 +39,8 @@ REPO = "nantes-2027-maquette"
 
 
 def curl(path, token, method="GET", body=None, head=False):
-    """Appelle l'API GitHub. -k parce que le magasin de certificats de cette
-    machine rejette la chaîne TLS de GitHub (Missing Authority Key Identifier)."""
+    """Call the GitHub API. -k because this machine's certificate store
+    rejects GitHub's TLS chain (Missing Authority Key Identifier)."""
     cmd = ["curl", "-s", "-k", "-X", method,
            "-H", "Authorization: Bearer " + token,
            "-H", "User-Agent: test-token-nantes2027",
@@ -51,236 +54,243 @@ def curl(path, token, method="GET", body=None, head=False):
     return r.stdout
 
 
-def lire_jeton():
-    # Les options (--creer) ne sont pas des jetons : on les ignore.
+def read_token():
+    # Options (--ecrire) are not tokens: skip anything starting with a dash.
     for arg in sys.argv[1:]:
         if not arg.startswith("-"):
             return arg.strip()
     env = os.environ.get("GITHUB_TOKEN_NEW", "").strip()
     if env:
         return env
-    ici = os.path.dirname(os.path.abspath(__file__))
-    chemin = os.path.join(ici, ".token")
-    if os.path.exists(chemin):
-        with open(chemin, encoding="utf-8") as f:
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, ".token")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             return f.read().strip()
     return ""
 
 
-def titre(n, texte):
+def title(n, text):
     print()
     print("=" * 62)
-    print("  " + str(n) + ". " + texte)
+    print("  " + str(n) + ". " + text)
     print("=" * 62)
 
 
 def main():
-    token = lire_jeton()
+    token = read_token()
     if not token:
-        print("Aucun jeton trouvé.")
+        print("No token found.")
         print()
-        print("Trois façons de le fournir :")
+        print("Three ways to provide it:")
         print("  python test-token.py ghp_xxxxxxxx")
-        print("  set GITHUB_TOKEN_NEW=ghp_xxxxxxxx  puis  python test-token.py")
-        print("  écrire le jeton dans le fichier .token à côté de ce script")
+        print("  set GITHUB_TOKEN_NEW=ghp_xxxxxxxx  then  python test-token.py")
+        print("  write the token into the .token file next to this script")
         return 2
 
-    print("Jeton de " + str(len(token)) + " caractères, préfixe " + token[:4] + "…")
+    print("Token of " + str(len(token)) + " characters, prefix " + token[:4] + "...")
 
-    # 1. Identité
-    titre(1, "Le jeton est-il valide, et à qui appartient-il ?")
-    brut = curl("/user", token)
+    # 1. Identity
+    title(1, "Is the token valid, and who does it belong to?")
+    raw = curl("/user", token)
     try:
-        d = json.loads(brut)
+        d = json.loads(raw)
     except Exception:
-        print("Réponse illisible : " + brut[:200])
+        print("Unreadable response: " + raw[:200])
         return 1
     if "login" not in d:
-        print("REFUS : " + d.get("message", brut[:200]))
+        print("REFUSED: " + d.get("message", raw[:200]))
         print()
-        print("Le jeton est invalide, expiré, ou révoqué.")
+        print("The token is invalid, expired, or revoked.")
         return 1
     login = d["login"]
-    print("OK — connecté comme : " + login + "  (id " + str(d["id"]) + ")")
-    print("     type de compte : " + d.get("type", "?"))
+    print("OK - connected as: " + login + "  (id " + str(d["id"]) + ")")
+    print("     account type: " + d.get("type", "?"))
 
-    # 2. Portées
-    titre(2, "Quelles portées le jeton déclare-t-il ?")
-    entetes = curl("/user", token, head=True)
+    # 2. Scopes
+    title(2, "Which scopes does the token declare?")
+    headers = curl("/user", token, head=True)
     scopes = ""
-    for ligne in entetes.splitlines():
-        if ligne.lower().startswith("x-oauth-scopes:"):
-            scopes = ligne.split(":", 1)[1].strip()
+    for line in headers.splitlines():
+        if line.lower().startswith("x-oauth-scopes:"):
+            scopes = line.split(":", 1)[1].strip()
     if scopes:
-        print("Portées classiques : " + scopes)
+        print("Classic scopes: " + scopes)
     else:
-        print("Aucune portée classique déclarée.")
-        print("C'est normal pour un jeton fin de grain : ses droits sont")
-        print("attachés à des permissions par dépôt ou par organisation,")
-        print("pas à des portées globales.")
+        print("No classic scope declared.")
+        print("This is normal for a fine-grained token: its rights are")
+        print("attached to per-repository or per-organisation permissions,")
+        print("not to global scopes.")
 
     # 3. Organisations
-    titre(3, "De quelles organisations le jeton voit-il l'appartenance ?")
-    brut = curl("/user/orgs", token)
+    title(3, "Which organisations' membership can the token see?")
+    raw = curl("/user/orgs", token)
     try:
-        orgs = json.loads(brut)
+        orgs = json.loads(raw)
     except Exception:
         orgs = []
     if isinstance(orgs, list) and orgs:
         for o in orgs:
             print("  - " + o["login"])
     else:
-        print("  (aucune)")
+        print("  (none)")
         print()
-        print("Si Isonomya n'apparaît pas ici, deux causes possibles :")
-        print("  - le compte n'est pas membre de l'organisation")
-        print("  - le jeton fin de grain n'a pas la permission")
-        print("    « Organization permissions / Members: Read »")
+        print("If Isonomya does not appear here, two causes are possible:")
+        print("  - the account is not a member of the organisation")
+        print("  - the fine-grained token lacks the permission")
+        print("    'Organization permissions / Members: Read'")
 
-    # 4. Accès à l'organisation
-    titre(4, "Le jeton accède-t-il à l'organisation " + ORG + " ?")
-    brut = curl("/orgs/" + ORG, token)
+    # 4. Organisation access
+    title(4, "Does the token reach the " + ORG + " organisation?")
+    raw = curl("/orgs/" + ORG, token)
     try:
-        o = json.loads(brut)
+        o = json.loads(raw)
     except Exception:
         o = {}
     if "login" in o:
-        print("OK — organisation trouvée : " + o["login"])
+        print("OK - organisation found: " + o["login"])
         print("     " + str(o.get("description", "")))
-        print("     dépôts publics : " + str(o.get("public_repos", "?")))
+        print("     public repositories: " + str(o.get("public_repos", "?")))
     else:
-        print("REFUS : " + o.get("message", brut[:200]))
+        print("REFUSED: " + o.get("message", raw[:200]))
         print()
         if "366" in str(o.get("message", "")):
-            print("C'est exactement le blocage précédent : l'organisation")
-            print("refuse les jetons fin de grain dont la durée de vie")
-            print("dépasse 366 jours. Recrée le jeton avec une expiration")
-            print("de 366 jours ou moins.")
+            print("This is the earlier blocker: the organisation refuses")
+            print("fine-grained tokens whose lifetime exceeds 366 days.")
+            print("Recreate the token with an expiry of 366 days or less.")
         return 1
 
-    # 5. Rôle
-    titre(5, "Quel rôle le compte a-t-il dans " + ORG + " ?")
-    brut = curl("/orgs/" + ORG + "/memberships/" + login, token)
+    # 5. Role
+    title(5, "What role does the account have in " + ORG + "?")
+    raw = curl("/orgs/" + ORG + "/memberships/" + login, token)
     try:
-        m = json.loads(brut)
+        m = json.loads(raw)
     except Exception:
         m = {}
     if "role" in m:
-        print("OK — rôle : " + m["role"] + "  (état : " + m.get("state", "?") + ")")
+        print("OK - role: " + m["role"] + "  (state: " + m.get("state", "?") + ")")
         if m["role"] != "admin":
             print()
-            print("Attention : seul le rôle admin permet de créer un dépôt")
-            print("dans l'organisation. Avec le rôle member, il faut qu'un")
-            print("propriétaire crée le dépôt à la main.")
+            print("Warning: only the admin role allows creating a repository")
+            print("in the organisation. With the member role, an owner has to")
+            print("create the repository by hand.")
     else:
-        print("REFUS : " + m.get("message", brut[:200]))
+        print("REFUSED: " + m.get("message", raw[:200]))
         print()
-        print("Ce refus ne veut pas forcément dire que le compte n'est pas")
-        print("membre. Il veut dire que le jeton n'a pas la permission")
-        print("d'organisation « Members: Read ». Voir l'étape 5 bis.")
+        print("This refusal does not necessarily mean the account is not a")
+        print("member. It means the token lacks the organisation permission")
+        print("'Members: Read'. See step 5 bis.")
 
-    # 5 bis. Portée réelle du jeton
-    titre("5 bis", "Le champ « permissions » décrit-il le jeton ou le compte ?")
-    brut = curl("/repos/" + ORG + "/isonomia", token)
+    # 5 bis. Real token scope
+    title("5 bis", "Does the 'permissions' field describe the token or the account?")
+    raw = curl("/repos/" + ORG + "/isonomia", token)
     try:
-        r0 = json.loads(brut)
+        r0 = json.loads(raw)
     except Exception:
         r0 = {}
     perms = r0.get("permissions") or {}
     if perms:
-        print("Sur le dépôt existant " + ORG + "/isonomia :")
+        print("On the existing repository " + ORG + "/isonomia:")
         for k in ("admin", "maintain", "push", "triage", "pull"):
             if k in perms:
                 print("   " + k + " : " + str(perms[k]))
         print()
-        print("ATTENTION — piège : ce champ décrit le rôle du COMPTE")
-        print(login + " dans l'organisation, pas les droits du JETON.")
-        print("Un jeton peut afficher admin:true ici et rester en lecture")
-        print("seule. C'est exactement ce qui s'est produit.")
+        print("WARNING - trap: this field describes the role of the ACCOUNT")
+        print(login + " in the organisation, not the rights of the TOKEN.")
+        print("A token can show admin:true here and still be read-only.")
+        print("That is exactly what happened.")
         print()
-        print("Seul un test d'écriture réel tranche. Voir l'étape 6.")
+        print("Only a real write test settles it. See step 6.")
     else:
-        print("Impossible de lire les permissions du dépôt existant.")
-        print("Réponse : " + r0.get("message", brut[:200]))
+        print("Could not read the permissions of the existing repository.")
+        print("Response: " + r0.get("message", raw[:200]))
 
-    # 6. Capacité de création (lecture seule, on ne crée rien)
-    titre(6, "Le jeton peut-il écrire ? (test réel)")
+    # 6. Write capability (real test, opt-in)
+    title(6, "Can the token write? (real test)")
     if "--ecrire" in sys.argv:
         import base64
-        corps = {
-            "message": "Test d'écriture — ce fichier est supprimé aussitôt",
+        payload = {
+            "message": "Write test - this file is deleted immediately",
             "content": base64.b64encode(b"test").decode(),
         }
-        brut = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
-                    token, method="PUT", body=corps)
+        raw = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
+                   token, method="PUT", body=payload)
         try:
-            w = json.loads(brut)
+            w = json.loads(raw)
         except Exception:
             w = {}
         if "content" in w:
-            print("OK — écriture autorisée. Le fichier témoin a été créé.")
+            print("OK - write allowed. The probe file was created.")
             sha = w["content"]["sha"]
-            brut2 = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
-                         token, method="DELETE",
-                         body={"message": "Nettoyage", "sha": sha})
+            raw2 = curl("/repos/" + ORG + "/" + REPO + "/contents/.probe-ecriture",
+                        token, method="DELETE",
+                        body={"message": "Cleanup", "sha": sha})
             try:
-                d2 = json.loads(brut2)
+                d2 = json.loads(raw2)
             except Exception:
                 d2 = {}
             if "commit" in d2:
-                print("     Fichier témoin supprimé. Le dépôt est propre.")
+                print("     Probe file deleted. The repository is clean.")
             else:
-                print("     Attention : le fichier témoin n'a pas pu être supprimé.")
-                print("     Supprime-le à la main : .probe-ecriture")
+                print("     Warning: the probe file could not be deleted.")
+                print("     Delete it by hand: .probe-ecriture")
             print()
-            print("Tu peux pousser :")
+            print("You can push:")
             print("  git push isonomya main")
         else:
-            print("REFUS : " + w.get("message", brut[:200]))
+            print("REFUSED: " + w.get("message", raw[:200]))
             print()
-            print("Le jeton est en LECTURE SEULE. Deux réglages à corriger")
-            print("sur https://github.com/settings/personal-access-tokens :")
-            print("  1. Repository access : All repositories")
-            print("     (ou ajouter " + ORG + "/" + REPO + " à la sélection)")
-            print("  2. Repository permissions / Contents : Read and write")
+            print("The token is READ-ONLY. Two settings to fix")
+            print("at https://github.com/settings/personal-access-tokens:")
+            print("  1. Repository access: All repositories")
+            print("     (or add " + ORG + "/" + REPO + " to the selection)")
+            print("  2. Repository permissions / Contents: Read and write")
             return 1
     else:
-        print("Pour tester l'écriture pour de vrai, relance avec :")
+        print("To test writing for real, run again with:")
         print("  python test-token.py --ecrire")
         print()
-        print("Le test crée un fichier témoin puis le supprime aussitôt.")
-        print("C'est la seule façon de savoir : le champ « permissions »")
-        print("de l'API décrit le rôle du COMPTE, pas la portée du JETON.")
+        print("The test creates a probe file then deletes it immediately.")
+        print("It is the only way to know: the API 'permissions' field")
+        print("describes the ACCOUNT role, not the TOKEN scope.")
 
-    # 7. Le dépôt cible existe-t-il ?
-    titre(7, "Le dépôt " + ORG + "/" + REPO + " existe-t-il ?")
-    brut = curl("/repos/" + ORG + "/" + REPO, token)
+    # 7. Does the target repository exist?
+    title(7, "Does the " + ORG + "/" + REPO + " repository exist?")
+    raw = curl("/repos/" + ORG + "/" + REPO, token)
     try:
-        r = json.loads(brut)
+        r = json.loads(raw)
     except Exception:
         r = {}
     if "full_name" in r:
-        print("OK — " + r["html_url"])
-        print("     branche par défaut : " + str(r.get("default_branch")))
-        print("     vide : " + ("oui" if r.get("size", 0) == 0 else "non"))
+        print("OK - " + r["html_url"])
+        print("     default branch: " + str(r.get("default_branch")))
+        # The 'size' field lags behind; list the root instead.
+        raw2 = curl("/repos/" + ORG + "/" + REPO + "/contents/", token)
+        try:
+            entries = json.loads(raw2)
+        except Exception:
+            entries = None
+        if isinstance(entries, list):
+            print("     files at root: " + str(len(entries)))
+        else:
+            print("     files at root: unknown (repository may be empty)")
     else:
-        print("NON — " + r.get("message", brut[:200]))
+        print("NO - " + r.get("message", raw[:200]))
         print()
-        print("Crée-le à la main :")
+        print("Create it by hand:")
         print("  https://github.com/organizations/" + ORG + "/repositories/new")
-        print("  nom : " + REPO + " — public — ne rien initialiser")
+        print("  name: " + REPO + " - public - do not initialise")
 
     # Verdict
-    titre("✓", "Verdict")
-    print("Le jeton est valide et voit l'organisation " + ORG + ".")
+    title("OK", "Verdict")
+    print("The token is valid and sees the " + ORG + " organisation.")
     print()
-    print("Prochaine étape :")
-    print("  git remote set-url isonomya https://github.com/" + ORG + "/" + REPO + ".git")
+    print("Next step:")
+    print("  git remote set-url isonomya git@megacles-isonomia:" + ORG + "/" + REPO + ".git")
     print("  git push isonomya main")
     print()
-    print("Si le push échoue en 403, c'est que le dépôt n'existe pas encore")
-    print("et que le jeton n'a pas le droit de le créer : crée-le à la main sur")
-    print("  https://github.com/organizations/" + ORG + "/repositories/new")
+    print("If the push fails with 403, the token is read-only: push over SSH")
+    print("with the megacles-isonomia alias instead.")
     return 0
 
 
