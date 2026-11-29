@@ -15,11 +15,26 @@ Deployment is automatic: every `git push` on `main` republishes the site through
 
 | Screen | What it does |
 |---|---|
-| Where to vote | Hero with the three key figures, address input, real geocoding, nearest polling station lookup, map of the 200 Nantes stations, filterable list, three-step explainer |
+| Where to vote | Hero with three clickable stat tiles linking to their source, address autocomplete with postcode and commune check, nearest polling station lookup, map of the 200 Nantes stations, filterable list, three-step explainer |
 | Check | "You can vote without your voter card" notice, link to the official service, the two registration routes |
 | Register | Form producing a printable summary, with the documents to bring and the deadline |
 | Proxy | Limits, who can hold a proxy, the three routes, home visit, validity period |
 | Collective | Creation with mandatory consent, neighbourhood among the 12 QPV of the 2024 priority geography |
+
+Every screen opens on its own compact hero, so the reader always knows which step they are on.
+
+## Address autocomplete
+
+The address field is a combobox backed by the State address API (`api-adresse.data.gouv.fr`):
+
+- typing three characters triggers a debounced query (220 ms) returning up to six suggestions;
+- each suggestion shows the full label, the commune and the postcode;
+- a suggestion outside Nantes is flagged in orange, "Hors périmètre", before the reader picks it;
+- picking a suggestion fills the field with the complete address, postcode included, then resolves the nearest polling station;
+- keyboard support: arrows to move, Enter to pick, Escape to close, `aria-activedescendant` kept in sync;
+- the free-text search still works if the reader types a full address and presses the button.
+
+This answers the review feedback: an address typed without a postcode now shows which commune it belongs to, instead of silently resolving to the wrong city.
 
 ## Design
 
