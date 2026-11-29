@@ -15,11 +15,28 @@ Deployment is automatic: every `git push` on `main` republishes the site through
 
 | Screen | What it does |
 |---|---|
-| Where to vote | Address input, real geocoding, nearest polling station lookup, map of the 200 Nantes stations, filterable list |
+| Where to vote | Hero with the three key figures, address input, real geocoding, nearest polling station lookup, map of the 200 Nantes stations, filterable list, three-step explainer |
 | Check | "You can vote without your voter card" notice, link to the official service, the two registration routes |
 | Register | Form producing a printable summary, with the documents to bring and the deadline |
 | Proxy | Limits, who can hold a proxy, the three routes, home visit, validity period |
 | Collective | Creation with mandatory consent, neighbourhood among the 12 QPV of the 2024 priority geography |
+
+## Design
+
+The interface follows mobile app conventions, the kind a reader expects from a store listing:
+
+- **Design tokens** in `:root`: colours, radii, shadows, gradients. One place to change the look.
+- **App bar** with a translucent blur, a gradient mark and a "maquette" pill.
+- **Hero** with a gradient, two soft radial glows, a kicker badge and three stat tiles.
+- **Sheet** overlapping the hero, so the first card sits half on the gradient.
+- **Cards** with 20 px radius and two-layer shadows, replacing the flat bordered blocks.
+- **Gradient primary button** with a coloured shadow, ghost and soft variants.
+- **Tab bar** fixed at the bottom, icon over label, gradient indicator on the active tab, `env(safe-area-inset-bottom)` for notched phones.
+- **Inline SVG icons**, no icon font, no extra request.
+- **Motion** limited to a 280 ms screen entrance, disabled under `prefers-reduced-motion`.
+- **Contrast** checked: body text `#0b1220` on `#ffffff`, secondary text `#475569`, all above WCAG AA for their size.
+
+The mockup stays a single self-contained `index.html`: no framework, no build step, no dependency beyond Leaflet.
 
 ## Data sources
 
