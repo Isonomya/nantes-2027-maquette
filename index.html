@@ -138,6 +138,11 @@
   }
   .stat b{display:block; font-size:1.05rem; font-weight:800; letter-spacing:-.02em}
   .stat span{display:block; font-size:.66rem; color:#c7d2fe; line-height:1.25; margin-top:.1rem}
+  .hero-source{
+    margin:.9rem 0 0; font-size:.7rem; line-height:1.5;
+    color:#a5b4fc; max-width:none;
+  }
+  .hero-source a{color:#e0e7ff; text-decoration:underline}
 
   /* ---------- Sheet overlapping the hero ---------- */
   .sheet{margin-top:-3.2rem; position:relative; z-index:2}
@@ -165,6 +170,7 @@
   p{margin:.55rem 0}
   .lede{color:var(--muted); font-size:.92rem}
   .aide{font-size:.8rem; color:var(--muted); margin-top:.4rem; line-height:1.45}
+  @media (max-width:420px){ .aide{font-size:.875rem} }
 
   /* ---------- Forms ---------- */
   label{display:block; font-weight:650; font-size:.85rem; margin-bottom:.35rem; color:var(--ink-2)}
@@ -267,6 +273,10 @@
     background:var(--brand-soft); border-radius:6px;
     padding:.1rem .35rem; flex:0 0 auto; min-width:2.2rem; text-align:center;
   }
+  .liste-note{
+    margin:0; padding:.7rem .85rem; font-size:.78rem;
+    color:var(--muted); background:#f8fafc; border-top:1px solid var(--line);
+  }
 
   /* ---------- How it works ---------- */
   .steps{display:grid; gap:.6rem; margin:.85rem 0}
@@ -330,6 +340,15 @@
     text-align:center; font-size:.75rem; color:var(--muted);
     padding:1.2rem 1rem .5rem; line-height:1.55;
   }
+  .pied{
+    margin:1.4rem 0 .5rem; padding:1.1rem 1rem;
+    border-top:1px solid var(--line);
+    text-align:center; font-size:.76rem; color:var(--muted); line-height:1.6;
+  }
+  .pied p{margin:.35rem 0}
+  .pied-titre{font-weight:700; color:var(--ink-2); font-size:.82rem}
+  .pied a{color:var(--brand); text-decoration:underline}
+  .pied-note{font-size:.72rem; color:var(--muted-2)}
 </style>
 </head>
 <body>
@@ -346,13 +365,17 @@
 <section class="ecran actif" id="ecran-accueil" aria-labelledby="t-accueil">
   <div class="hero">
     <span class="kicker"><span class="dot"></span>Présidentielle 2027</span>
-    <h2 id="t-accueil">Votre vote commence<br>par une <em>inscription</em>.</h2>
-    <p>Douze quartiers, une ville, une date. Trouvez votre bureau, vérifiez votre situation, inscrivez-vous.</p>
+    <h2 id="t-accueil">Trouvez votre bureau<br>de vote à <em>Nantes</em>.</h2>
+    <p>Vérifiez en 30 secondes si vous êtes inscrit. Gratuit, sans compte, aucune donnée conservée.</p>
     <div class="stats">
       <div class="stat"><b>42 752</b><span>habitants en QPV</span></div>
       <div class="stat"><b>12</b><span>quartiers</span></div>
       <div class="stat"><b>12 mars</b><span>date limite</span></div>
     </div>
+    <p class="hero-source">Chiffres : Insee 2020 et
+      <a href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer">sig.ville.gouv.fr</a> ;
+      date limite : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">service-public.gouv.fr, page F34240</a>.
+      Vérifié le 29 novembre 2026.</p>
   </div>
 
   <div class="pad sheet">
@@ -406,7 +429,18 @@
       de recouvrer votre droit de vote.
     </div>
 
-    <p class="tagline">Maquette sans collecte de données.<br>Aucune adresse, aucun contact n'est enregistré.</p>
+    <footer class="pied">
+      <p class="pied-titre">Nantes 2027 — maquette</p>
+      <p>Maquette sans collecte de données. Aucune adresse, aucun contact n'est enregistré.</p>
+      <p>
+        <a href="https://www.isonomia.fr/" target="_blank" rel="noopener noreferrer">Isonomia</a> ·
+        <a href="https://github.com/Isonomya/nantes-2027-maquette" target="_blank" rel="noopener noreferrer">Code source</a> ·
+        <a href="https://github.com/Isonomya/nantes-2027-maquette/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+      </p>
+      <p class="pied-note">Cette maquette ne remplace aucun service officiel. Pour toute démarche électorale,
+        adressez-vous à votre mairie ou à
+        <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">service-public.gouv.fr</a>.</p>
+    </footer>
   </div>
 </section>
 
@@ -791,10 +825,11 @@
   function remplirListe(filtre){
     liste.innerHTML = "";
     var f = (filtre||"").toLowerCase();
-    var n = 0;
+    var n = 0, total = 0;
     bureaux.forEach(function(b){
       var texte = (b.n + " " + b.nom + " " + b.site + " " + b.adr).toLowerCase();
       if(f && texte.indexOf(f) === -1){ return; }
+      total++;
       if(n >= 40){ return; }
       n++;
       var btn = document.createElement("button");
@@ -808,7 +843,14 @@
       liste.appendChild(btn);
     });
     if(n === 0){
-      liste.innerHTML = '<p style="padding:.9rem; margin:0; color:#64748b; font-size:.88rem">Aucun bureau ne correspond.</p>';
+      liste.innerHTML = '<p style="padding:.9rem; margin:0; color:#475569; font-size:.88rem">Aucun bureau ne correspond.</p>';
+      return;
+    }
+    if(total > n){
+      var note = document.createElement("p");
+      note.className = "liste-note";
+      note.textContent = n + " bureaux affichés sur " + total + ". Affinez la recherche pour voir les autres.";
+      liste.appendChild(note);
     }
   }
 
