@@ -128,7 +128,7 @@ git push isonomya main
 
 Commit identity: `megacles <contact@isonomia.fr>`. Sign with the `megacles_ed25519` SSH key, not `github_ed25519` (otherwise GitHub reports `verified: false`).
 
-**These settings are pinned in `.git/config` for this clone**, so a plain `git commit` uses the right identity without any flag. See `setup notes` for the six commands and how to check them. A fresh clone elsewhere must set them again.
+**These settings are pinned in `.git/config` for this clone**, so a plain `git commit` uses the right identity without any flag. A fresh clone elsewhere must set them again: `user.name`, `user.email`, `user.signingkey`, `gpg.format=ssh`, `commit.gpgsign=true`, `gpg.ssh.allowedSignersFile`.
 
 ---
 

@@ -15,6 +15,15 @@ Thumbs.db
 # Local working notes - do not publish
 REPRISE-isonomya.md
 nantes-2027-maquette.bundle
+backup-before-purge.bundle
 
 # Local tooling - not part of the mockup
 test-token.py
+
+# Local git identity notes - never publish
+setup notes
+
+# filter-repo scratch files
+purge.txt
+mailmap-purge.txt
+replacements.txt
