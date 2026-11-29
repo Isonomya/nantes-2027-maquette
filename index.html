@@ -135,7 +135,12 @@
     border:1px solid rgba(255,255,255,.14);
     border-radius:var(--r-md);
     padding:.6rem .5rem; text-align:center;
+    display:block; color:inherit; text-decoration:none;
+    transition:background .15s, border-color .15s, transform .12s;
   }
+  .stat:hover{background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); text-decoration:none}
+  .stat:active{transform:scale(.98)}
+  .stat:focus-visible{outline:3px solid #fff; outline-offset:2px}
   .stat b{display:block; font-size:1.05rem; font-weight:800; letter-spacing:-.02em}
   .stat span{display:block; font-size:.66rem; color:#c7d2fe; line-height:1.25; margin-top:.1rem}
   .hero p.hero-source{
@@ -146,6 +151,11 @@
 
   /* ---------- Sheet overlapping the hero ---------- */
   .sheet{margin-top:-3.2rem; position:relative; z-index:2}
+
+  .hero.compact{padding:1.25rem 1.25rem 3.6rem}
+  .hero.compact h2{font-size:1.5rem; margin-bottom:.4rem}
+  .hero.compact p{font-size:.9rem}
+  .sheet{margin-top:-2.6rem; position:relative; z-index:2}
 
   /* ---------- Cards ---------- */
   .card{
@@ -182,6 +192,27 @@
     -webkit-appearance:none; appearance:none;
   }
   input::placeholder{color:#94a3b8; opacity:1}
+
+  /* ---------- Address autocomplete ---------- */
+  .autocomplete{position:relative}
+  .suggestions{
+    position:absolute; left:0; right:0; top:calc(100% + .35rem); z-index:60;
+    margin:0; padding:.25rem; list-style:none;
+    background:#fff; border:1px solid var(--line); border-radius:var(--r-md);
+    box-shadow:var(--sh-3); max-height:260px; overflow-y:auto;
+  }
+  .suggestions li{margin:0}
+  .suggestions button{
+    width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    font-family:inherit; font-size:.88rem; color:var(--ink);
+    padding:.6rem .7rem; border-radius:var(--r-sm);
+    display:flex; flex-direction:column; gap:.1rem;
+  }
+  .suggestions button:hover,.suggestions button[aria-selected="true"]{background:var(--brand-soft)}
+  .suggestions .s-ligne{font-weight:600; letter-spacing:-.01em}
+  .suggestions .s-ville{font-size:.76rem; color:var(--muted)}
+  .suggestions .s-ville.hors{color:var(--warn); font-weight:600}
+  .suggestions .s-vide{padding:.7rem; font-size:.85rem; color:var(--muted)}
   select{
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right .9rem center;
@@ -342,14 +373,12 @@
     padding:1.2rem 1rem .5rem; line-height:1.55;
   }
   .pied{
-    margin:1.4rem 0 .5rem; padding:1.1rem 1rem;
+    margin:1rem 0 .25rem; padding:.75rem 1rem 0;
     border-top:1px solid var(--line);
-    text-align:center; font-size:.76rem; color:var(--muted); line-height:1.6;
+    text-align:center; font-size:.72rem; color:var(--muted); line-height:1.5;
   }
-  .pied p{margin:.35rem 0}
-  .pied-titre{font-weight:700; color:var(--ink-2); font-size:.82rem}
+  .pied p{margin:.2rem 0}
   .pied a{color:var(--brand); text-decoration:underline}
-  .pied-note{font-size:.75rem; color:var(--muted)}
 </style>
 </head>
 <body>
@@ -369,14 +398,19 @@
     <h2 id="t-accueil">Trouvez votre bureau<br>de vote à <em>Nantes</em>.</h2>
     <p>Vérifiez en 30 secondes si vous êtes inscrit. Gratuit, sans compte, aucune donnée conservée.</p>
     <div class="stats">
-      <div class="stat"><b>42 752</b><span>habitants en QPV</span></div>
-      <div class="stat"><b>12</b><span>quartiers</span></div>
-      <div class="stat"><b>12 mars</b><span>date limite</span></div>
+      <a class="stat" href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer"
+         aria-label="42 752 habitants en QPV. Source sig.ville.gouv.fr, vérifié le 29 novembre 2026.">
+        <b>42 752</b><span>habitants en QPV</span>
+      </a>
+      <a class="stat" href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer"
+         aria-label="12 quartiers prioritaires. Source sig.ville.gouv.fr, vérifié le 29 novembre 2026.">
+        <b>12</b><span>quartiers</span>
+      </a>
+      <a class="stat" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer"
+         aria-label="Date limite d'inscription le 12 mars 2027. Source service-public.gouv.fr page F34240, vérifié le 29 novembre 2026.">
+        <b>12 mars</b><span>date limite</span>
+      </a>
     </div>
-    <p class="hero-source">Chiffres : Insee 2020 et
-      <a href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer">sig.ville.gouv.fr</a> ;
-      date limite : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">service-public.gouv.fr, page F34240</a>.
-      Vérifié le 29 novembre 2026.</p>
   </div>
 
   <div class="pad sheet">
@@ -385,9 +419,15 @@
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
         Où votez-vous&nbsp;?
       </h3>
-      <label for="adresse">Votre adresse</label>
-      <input type="text" id="adresse" placeholder="12 rue de la Bottière, Nantes" autocomplete="street-address">
-      <p class="aide">Aucune adresse n'est enregistrée. Elle sert le temps de la recherche, puis disparaît.</p>
+      <label for="adresse">Votre adresse complète</label>
+      <div class="autocomplete">
+        <input type="text" id="adresse" placeholder="12 rue de la Bottière, 44100 Nantes"
+               autocomplete="off" role="combobox" aria-autocomplete="list"
+               aria-expanded="false" aria-controls="suggestions" aria-describedby="adresse-aide">
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="Adresses proposées" hidden></ul>
+      </div>
+      <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
+        et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
       <button class="btn" id="btn-chercher">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         Trouver mon bureau de vote
@@ -432,31 +472,24 @@
     </div>
 
     <footer class="pied">
-      <p class="pied-titre">Nantes 2027 — maquette</p>
-      <p>Maquette sans collecte de données. Aucune adresse, aucun contact n'est enregistré.</p>
       <p>
         <a href="https://www.isonomia.fr/" target="_blank" rel="noopener noreferrer">Isonomia</a> ·
         <a href="https://github.com/Isonomya/nantes-2027-maquette" target="_blank" rel="noopener noreferrer">Code source</a> ·
         <a href="https://github.com/Isonomya/nantes-2027-maquette/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
       </p>
-      <p class="pied-note">Cette maquette ne remplace aucun service officiel. Pour toute démarche électorale,
-        adressez-vous à votre mairie ou à
-        <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">service-public.gouv.fr</a>.</p>
+      <p>Maquette sans collecte de données. Elle ne remplace aucun service officiel.</p>
     </footer>
   </div>
 </section>
 
 <!-- ============ SCREEN 2: CHECK ============ -->
 <section class="ecran" id="ecran-verif" aria-labelledby="t-verif">
-  <div class="pad">
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-        Vérifier mon inscription
-      </h3>
-      <p class="lede">Le service officiel de l'État vous dit si vous êtes inscrit, dans quel bureau, et avec quel numéro national d'électeur.</p>
-    </div>
-
+  <div class="hero compact">
+    <span class="kicker"><span class="dot"></span>Étape 2</span>
+    <h2 id="t-verif">Vérifier mon <em>inscription</em>.</h2>
+    <p>Le service officiel de l'État vous dit si vous êtes inscrit, dans quel bureau, et avec quel numéro national d'électeur.</p>
+  </div>
+  <div class="pad sheet">
     <div class="resultat ok">
       <strong>Vous pouvez voter sans votre carte électorale</strong>
       Dans une commune de 1 000 habitants ou plus, une pièce d'identité suffit.
@@ -500,16 +533,12 @@
 
 <!-- ============ SCREEN 3: REGISTER ============ -->
 <section class="ecran" id="ecran-inscription" aria-labelledby="t-inscription">
-  <div class="pad">
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-        Préparer mon inscription
-      </h3>
-      <p class="lede">Remplissez ce formulaire : il produit un dossier prêt à déposer en mairie,
-         ou à recopier sur la demande en ligne.</p>
-    </div>
-
+  <div class="hero compact">
+    <span class="kicker"><span class="dot"></span>Étape 3</span>
+    <h2 id="t-inscription">Préparer mon <em>inscription</em>.</h2>
+    <p>Remplissez ce formulaire : il produit un dossier prêt à déposer en mairie, ou à recopier sur la demande en ligne.</p>
+  </div>
+  <div class="pad sheet">
     <div class="banniere">
       <strong>Date limite : 12 mars 2027.</strong> Reportée au 8 avril 2027 pour les
       18 ans, un déménagement récent, une acquisition de nationalité ou un droit de vote recouvré.
@@ -564,15 +593,12 @@
 
 <!-- ============ SCREEN 4: PROXY ============ -->
 <section class="ecran" id="ecran-procuration" aria-labelledby="t-procuration">
-  <div class="pad">
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="M3 21l7-7"/></svg></span>
-        Donner procuration
-      </h3>
-      <p class="lede">Vous ne pouvez pas vous déplacer le jour du vote&nbsp;? Quelqu'un peut voter à votre place.</p>
-    </div>
-
+  <div class="hero compact">
+    <span class="kicker"><span class="dot"></span>Étape 4</span>
+    <h2 id="t-procuration">Donner <em>procuration</em>.</h2>
+    <p>Vous ne pouvez pas vous déplacer le jour du vote&nbsp;? Quelqu'un peut voter à votre place.</p>
+  </div>
+  <div class="pad sheet">
     <div class="resultat attention">
       <strong>Aucun justificatif d'absence n'est à fournir</strong>
       C'est la croyance qui bloque le plus de procurations. Vous n'avez rien à prouver.
@@ -644,17 +670,12 @@
 
 <!-- ============ SCREEN 5: COLLECTIVE ============ -->
 <section class="ecran" id="ecran-collectif" aria-labelledby="t-collectif">
-  <div class="pad">
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        Créer un collectif
-      </h3>
-      <p class="lede">Un collectif, c'est un groupe d'habitants d'un même quartier qui
-         fait inscrire et voter. Il lui faut un nom, une adresse dans le quartier, et un
-         contact.</p>
-    </div>
-
+  <div class="hero compact">
+    <span class="kicker"><span class="dot"></span>Étape 5</span>
+    <h2 id="t-collectif">Créer un <em>collectif</em>.</h2>
+    <p>Un collectif, c'est un groupe d'habitants d'un même quartier qui fait inscrire et voter.</p>
+  </div>
+  <div class="pad sheet">
     <div class="card">
       <div class="champ">
         <label for="c-nom">Nom du collectif</label>
@@ -904,13 +925,147 @@
     if(bv){ bv.addEventListener("click", function(){ aller("verif"); }); }
   }
 
-  /* ---------- Address search ---------- */
+  /* ---------- Address autocomplete ---------- */
+  var champAdresse = document.getElementById("adresse");
+  var listeSugg = document.getElementById("suggestions");
+  var minuteur = null;
+  var suggestionsCourantes = [];
+  var indexActif = -1;
+
+  function fermerSuggestions(){
+    listeSugg.hidden = true;
+    listeSugg.innerHTML = "";
+    champAdresse.setAttribute("aria-expanded","false");
+    champAdresse.removeAttribute("aria-activedescendant");
+    indexActif = -1;
+  }
+
+  function ouvrirSuggestions(){
+    listeSugg.hidden = false;
+    champAdresse.setAttribute("aria-expanded","true");
+  }
+
+  function choisirSuggestion(i){
+    var s = suggestionsCourantes[i];
+    if(!s){ return; }
+    champAdresse.value = s.label;
+    fermerSuggestions();
+    chercherBureau(s.lon, s.lat, s.label, s.city);
+  }
+
+  function surligner(i){
+    var boutons = listeSugg.querySelectorAll("button");
+    Array.prototype.forEach.call(boutons, function(b, j){
+      if(j === i){ b.setAttribute("aria-selected","true"); }
+      else { b.removeAttribute("aria-selected"); }
+    });
+    indexActif = i;
+    if(boutons[i]){ champAdresse.setAttribute("aria-activedescendant", boutons[i].id); }
+  }
+
+  function afficherSuggestions(features){
+    suggestionsCourantes = features.map(function(f){
+      return {
+        label: f.properties.label,
+        city: f.properties.city || "",
+        postcode: f.properties.postcode || "",
+        lon: f.geometry.coordinates[0],
+        lat: f.geometry.coordinates[1]
+      };
+    });
+    if(!suggestionsCourantes.length){
+      listeSugg.innerHTML = '<li class="s-vide">Aucune adresse trouvée. Ajoutez le code postal.</li>';
+      ouvrirSuggestions();
+      return;
+    }
+    listeSugg.innerHTML = "";
+    suggestionsCourantes.forEach(function(s, i){
+      var li = document.createElement("li");
+      li.setAttribute("role","option");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "sugg-" + i;
+      var hors = s.city.toLowerCase() !== "nantes";
+      btn.innerHTML =
+        '<span class="s-ligne">' + echapper(s.label) + '</span>' +
+        '<span class="s-ville' + (hors ? ' hors' : '') + '">' +
+          (hors ? 'Hors périmètre : ' : '') + echapper(s.city || "commune inconnue") +
+          (s.postcode ? ' (' + echapper(s.postcode) + ')' : '') +
+        '</span>';
+      btn.addEventListener("click", function(){ choisirSuggestion(i); });
+      li.appendChild(btn);
+      listeSugg.appendChild(li);
+    });
+    ouvrirSuggestions();
+  }
+
+  function interrogerAdresse(q){
+    var url = "https://api-adresse.data.gouv.fr/search/?limit=6&q=" + encodeURIComponent(q);
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      afficherSuggestions(d.features || []);
+    }).catch(function(){
+      listeSugg.innerHTML = '<li class="s-vide">Service d\'adresses indisponible.</li>';
+      ouvrirSuggestions();
+    });
+  }
+
+  champAdresse.addEventListener("input", function(){
+    var q = champAdresse.value.trim();
+    clearTimeout(minuteur);
+    if(q.length < 3){ fermerSuggestions(); return; }
+    minuteur = setTimeout(function(){ interrogerAdresse(q); }, 220);
+  });
+
+  champAdresse.addEventListener("keydown", function(e){
+    var n = suggestionsCourantes.length;
+    if(e.key === "ArrowDown" && !listeSugg.hidden){
+      e.preventDefault(); surligner(Math.min(indexActif + 1, n - 1));
+    } else if(e.key === "ArrowUp" && !listeSugg.hidden){
+      e.preventDefault(); surligner(Math.max(indexActif - 1, 0));
+    } else if(e.key === "Enter"){
+      e.preventDefault();
+      if(!listeSugg.hidden && indexActif >= 0){ choisirSuggestion(indexActif); }
+      else if(!listeSugg.hidden && n === 1){ choisirSuggestion(0); }
+      else { document.getElementById("btn-chercher").click(); }
+    } else if(e.key === "Escape"){
+      fermerSuggestions();
+    }
+  });
+
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".autocomplete")){ fermerSuggestions(); }
+  });
+
+  /* ---------- Nearest polling station ---------- */
+  function chercherBureau(lon, lat, label, ville){
+    var zone = document.getElementById("zone-resultat");
+    if((ville || "").toLowerCase() !== "nantes"){
+      zone.innerHTML = '<div class="resultat attention"><strong>Hors périmètre</strong>' +
+        'Cette adresse est à ' + echapper(ville || "une autre commune") +
+        '. Cette maquette ne couvre que Nantes.</div>';
+      return;
+    }
+    var meilleur = null, dmin = Infinity;
+    bureaux.forEach(function(b){
+      if(typeof b.lat !== "number"){ return; }
+      var dx = (b.lon - lon) * Math.cos(lat * Math.PI/180), dy = b.lat - lat;
+      var dist = dx*dx + dy*dy;
+      if(dist < dmin){ dmin = dist; meilleur = b; }
+    });
+    if(meilleur){
+      carte.setView([meilleur.lat, meilleur.lon], 15);
+      afficherBureau(meilleur);
+      zone.insertAdjacentHTML("afterbegin",
+        '<p class="meta">Adresse trouvée : ' + echapper(label) + '</p>');
+    }
+  }
+
   document.getElementById("btn-chercher").addEventListener("click", function(){
-    var q = document.getElementById("adresse").value.trim();
+    var q = champAdresse.value.trim();
     var zone = document.getElementById("zone-resultat");
     if(!q){
       zone.innerHTML = '<div class="resultat attention"><strong>Entrez une adresse</strong>' +
-        'Par exemple : 12 rue de la Bottière, Nantes.</div>';
+        'Par exemple : 12 rue de la Bottière, 44100 Nantes.</div>';
       return;
     }
     zone.innerHTML = '<div class="resultat"><strong>Recherche…</strong>Un instant.</div>';
@@ -918,39 +1073,16 @@
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(!d.features || !d.features.length){
         zone.innerHTML = '<div class="resultat attention"><strong>Adresse introuvable</strong>' +
-          'Essayez avec le numéro et le nom de la rue, ou choisissez dans la liste ci-dessous.</div>';
+          'Ajoutez le code postal, ou choisissez dans la liste ci-dessous.</div>';
         return;
       }
       var f = d.features[0];
-      var lon = f.geometry.coordinates[0], lat = f.geometry.coordinates[1];
-      var ville = (f.properties.city || "").toLowerCase();
-      if(ville !== "nantes"){
-        zone.innerHTML = '<div class="resultat attention"><strong>Hors périmètre</strong>' +
-          'Cette adresse est à ' + (f.properties.city || "une autre commune") +
-          '. Cette maquette ne couvre que Nantes.</div>';
-        return;
-      }
-      var meilleur = null, dmin = Infinity;
-      bureaux.forEach(function(b){
-        if(typeof b.lat !== "number"){ return; }
-        var dx = (b.lon - lon) * Math.cos(lat * Math.PI/180), dy = b.lat - lat;
-        var dist = dx*dx + dy*dy;
-        if(dist < dmin){ dmin = dist; meilleur = b; }
-      });
-      if(meilleur){
-        carte.setView([meilleur.lat, meilleur.lon], 15);
-        afficherBureau(meilleur);
-        zone.insertAdjacentHTML("afterbegin",
-          '<p class="meta">Adresse trouvée : ' + echapper(f.properties.label) + '</p>');
-      }
+      chercherBureau(f.geometry.coordinates[0], f.geometry.coordinates[1],
+                     f.properties.label, f.properties.city);
     }).catch(function(){
       zone.innerHTML = '<div class="resultat attention"><strong>Recherche indisponible</strong>' +
         'Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste.</div>';
     });
-  });
-
-  document.getElementById("adresse").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ document.getElementById("btn-chercher").click(); }
   });
 
   /* ---------- Registration file generation ---------- */
