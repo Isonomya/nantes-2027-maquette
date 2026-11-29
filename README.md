@@ -19,7 +19,7 @@ Deployment is automatic: every `git push` on `main` republishes the site through
 | Check | "You can vote without your voter card" notice, link to the official service, the two registration routes |
 | Register | Form producing a printable summary, with the documents to bring and the deadline |
 | Proxy | Limits, who can hold a proxy, the three routes, home visit, validity period |
-| Collective | Creation with mandatory consent, neighbourhood among the 12 QPV |
+| Collective | Creation with mandatory consent, neighbourhood among the 12 QPV of the 2024 priority geography |
 
 ## Data sources
 
@@ -29,6 +29,7 @@ Deployment is automatic: every `git push` on `main` republishes the site through
 | Address geocoding | `api-adresse.data.gouv.fr`, the State address API | Licence Ouverte |
 | Base map | OpenStreetMap via Leaflet | ODbL |
 | Electoral dates and rules | `service-public.gouv.fr` (F34240, F1604, R51788, R58939, R16024) | — |
+| The 12 QPV of Nantes, 2024 geography | `sig.ville.gouv.fr/territoire/44109` (ANCT) | Licence Ouverte |
 
 Dates carry their source and verification date on screen.
 
