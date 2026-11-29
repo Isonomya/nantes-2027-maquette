@@ -6,8 +6,21 @@ Maquette statique de la plateforme Nantes 2027 — périmètre essentiel : trouv
 
 ## Voir la maquette
 
-- En ligne : https://isonomya.github.io/nantes-2027-maquette/
+- En ligne : https://isonomya.github.io/nantes-2027-maquette/ *(Pages à activer, voir plus bas)*
+- Miroir : https://isonomya.github.io/nantes-2027-maquette/
 - En local : ouvrir `index.html` dans un navigateur. Aucun serveur n'est nécessaire.
+
+### Activer GitHub Pages
+
+Le workflow `.github/workflows/pages.yml` déploie automatiquement à chaque push sur `main`. Il ne peut pas créer le site lui-même : le jeton d'Action n'a pas ce droit sur un dépôt d'organisation.
+
+Une seule fois, à la main :
+
+1. Settings → Pages
+2. **Source** : `GitHub Actions` (pas « Deploy from a branch »)
+3. Relancer le workflow : Actions → « Déploiement GitHub Pages » → Re-run all jobs
+
+Ensuite, chaque push sur `main` republie automatiquement.
 
 ## Ce que contient la maquette
 
