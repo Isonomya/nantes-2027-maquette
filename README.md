@@ -7,7 +7,6 @@ Static mockup of the Nantes 2027 platform, essential scope: find your polling st
 ## See the mockup
 
 - **Live: https://isonomya.github.io/nantes-2027-maquette/**
-- Mirror: https://isonomya.github.io/nantes-2027-maquette/
 - Locally: open `index.html` in a browser. No server needed.
 
 Deployment is automatic: every `git push` on `main` republishes the site through `.github/workflows/pages.yml`.
@@ -67,6 +66,20 @@ Then open http://localhost:8000/
 - Code comments, commit messages, branch names and technical docs are in **English**.
 - User-facing text in the mockup is in **French**.
 - See `AGENTS.md` for the full set of rules.
+
+## Keeping this README up to date
+
+**This README is part of the deliverable, not an afterthought.** Any change that alters what the mockup does, how it is deployed, where the data comes from, or which files exist must be reflected here in the same commit.
+
+Update it when you:
+
+- add, remove or rename a screen, a form or a user journey;
+- change a data source, its licence, or the way it is fetched;
+- add or remove a file at the repository root;
+- change the deployment mechanism or the live URL;
+- change a convention that a reader would need to know.
+
+A commit that changes behaviour without touching this README is incomplete. If the change is invisible to a reader of the README, say so in the commit message rather than leaving the question open.
 
 ## Context
 

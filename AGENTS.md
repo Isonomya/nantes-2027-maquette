@@ -173,6 +173,24 @@ Examples:
 
 ---
 
+## Documentation must follow the code
+
+**`README.md` is part of the deliverable.** A change that alters behaviour, deployment, data sources or the file layout is not finished until the README says so, in the same commit.
+
+Update `README.md` whenever you:
+
+- add, remove or rename a screen, a form or a user journey;
+- change a data source, its licence, or the way it is fetched;
+- add or remove a file at the repository root;
+- change the deployment mechanism or the live URL;
+- change a convention a reader would need to know.
+
+Update `AGENTS.md` whenever you change a rule an agent must follow: a convention, a forbidden action, a command, a path, a language policy.
+
+**Never leave documentation describing a state that no longer exists.** A README that lies is worse than no README: it sends the next reader, human or agent, down a path that was removed. If a change genuinely needs no documentation update, say so explicitly in the commit message instead of leaving the question open.
+
+---
+
 ## Code conventions
 
 ### Style
@@ -230,6 +248,7 @@ The audience browses on a phone, often on poor 4G. Every change is checked at 37
 | Invent a datum or a date | The project publishes only sourced and dated material |
 | Add one instruction file per tool | A single `AGENTS.md` is enough, that is the point |
 | Write comments or commits in French | Technical layer is English, see the language policy |
+| Change behaviour without updating `README.md` | The README is part of the deliverable, see "Documentation must follow the code" |
 
 ---
 
