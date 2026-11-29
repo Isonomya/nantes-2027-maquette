@@ -20,9 +20,6 @@ backup-before-purge.bundle
 # Local tooling - not part of the mockup
 test-token.py
 
-# Local git identity notes - never publish
-setup notes
-
 # filter-repo scratch files
 purge.txt
 mailmap-purge.txt
