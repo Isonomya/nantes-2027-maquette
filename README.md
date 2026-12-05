@@ -15,13 +15,25 @@ Deployment is automatic: every `git push` on `main` republishes the site through
 
 | Screen | What it does |
 |---|---|
-| Where to vote | Hero with three clickable stat tiles linking to their source, address autocomplete with postcode and commune check, nearest polling station lookup, map of the 200 Nantes stations, filterable list, three-step explainer |
+| Where to vote | Hero with three action tiles (find my station, check my registration, read the programme), address autocomplete with postcode and commune check, nearest polling station lookup, map of the 200 Nantes stations, filterable list, key figures as plain links above the footer |
 | Check | "You can vote without your voter card" notice, link to the official service, the two registration routes |
 | Register | Form producing a printable summary, with the documents to bring and the deadline |
 | Proxy | Limits, who can hold a proxy, the three routes, home visit, validity period |
 | Collective | Creation with mandatory consent, neighbourhood among the 12 QPV of the 2024 priority geography |
 
 Every screen opens on its own compact hero, so the reader always knows which step they are on.
+
+## The three hero tiles
+
+The hero carries three actions, not statistics:
+
+| Tile | What it does |
+|---|---|
+| **1 — Je trouve mon bureau de vote** | Scrolls to the address field and puts the cursor in it |
+| **2 — Je vérifie mon inscription** | Opens the Check screen |
+| **3 — Je vote le 18 avril** | Opens the France insoumise programme, *L'Avenir en commun*, in a new tab |
+
+The figures that used to sit in the hero (42 752 inhabitants, 12 neighbourhoods, 12 March deadline) are now a single line of plain links just above the footer, with their verification date.
 
 ## Address autocomplete
 

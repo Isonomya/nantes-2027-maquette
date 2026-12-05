@@ -143,6 +143,13 @@
   .stat:focus-visible{outline:3px solid #fff; outline-offset:2px}
   .stat b{display:block; font-size:1.05rem; font-weight:800; letter-spacing:-.02em}
   .stat span{display:block; font-size:.66rem; color:#c7d2fe; line-height:1.25; margin-top:.1rem}
+  button.stat{font-family:inherit; cursor:pointer; width:100%}
+  .chiffres{
+    margin:1rem 0 .25rem; text-align:center;
+    font-size:.8rem; color:var(--muted); line-height:1.6;
+  }
+  .chiffres a{color:var(--brand); text-decoration:underline}
+  .chiffres-src{display:block; font-size:.72rem; color:var(--muted-2); margin-top:.15rem}
   .hero p.hero-source{
     margin:.9rem 0 0; font-size:.8rem; line-height:1.55;
     color:#dbeafe; max-width:none;
@@ -398,17 +405,15 @@
     <h2 id="t-accueil">Trouvez votre bureau<br>de vote à <em>Nantes</em>.</h2>
     <p>Vérifiez en 30 secondes si vous êtes inscrit. Gratuit, sans compte, aucune donnée conservée.</p>
     <div class="stats">
-      <a class="stat" href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer"
-         aria-label="42 752 habitants en QPV. Source sig.ville.gouv.fr, vérifié le 29 novembre 2026.">
-        <b>42 752</b><span>habitants en QPV</span>
-      </a>
-      <a class="stat" href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer"
-         aria-label="12 quartiers prioritaires. Source sig.ville.gouv.fr, vérifié le 29 novembre 2026.">
-        <b>12</b><span>quartiers</span>
-      </a>
-      <a class="stat" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer"
-         aria-label="Date limite d'inscription le 12 mars 2027. Source service-public.gouv.fr page F34240, vérifié le 29 novembre 2026.">
-        <b>12 mars</b><span>date limite</span>
+      <button class="stat" type="button" id="tuile-bureau">
+        <b>1</b><span>Je trouve mon bureau de vote</span>
+      </button>
+      <button class="stat" type="button" id="tuile-verif">
+        <b>2</b><span>Je vérifie mon inscription</span>
+      </button>
+      <a class="stat" href="https://melenchon2027.fr/programme/decouvrir/" target="_blank" rel="noopener noreferrer"
+         aria-label="Je vote le 18 avril 2027. Ouvrir le programme de la France insoumise, L'Avenir en commun.">
+        <b>3</b><span>Je vote le 18 avril</span>
       </a>
     </div>
   </div>
@@ -449,27 +454,19 @@
       <p class="liste-note" id="liste-note" hidden></p>
     </div>
 
-    <div class="steps">
-      <div class="step">
-        <span class="n">1</span>
-        <div><b>Je trouve mon bureau</b><span>Une adresse suffit, rien n'est conservé.</span></div>
-      </div>
-      <div class="step">
-        <span class="n">2</span>
-        <div><b>Je vérifie mon inscription</b><span>Sur le service officiel de l'État, en un clic.</span></div>
-      </div>
-      <div class="step">
-        <span class="n">3</span>
-        <div><b>Je vote le 18 avril 2027</b><span>Une pièce d'identité suffit, la carte électorale n'est pas obligatoire.</span></div>
-      </div>
-    </div>
-
     <div class="banniere">
       <strong>À retenir :</strong> pour voter le 18 avril 2027, il faut être inscrit
       <strong>au plus tard le 12 mars 2027</strong> — ou le 8 avril 2027 si vous avez 18 ans
       cette année-là, venez de déménager, venez d'obtenir la nationalité française, ou venez
       de recouvrer votre droit de vote.
     </div>
+
+    <p class="chiffres">
+      <a href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer">42 752 habitants en QPV</a> ·
+      <a href="https://sig.ville.gouv.fr/territoire/44109" target="_blank" rel="noopener noreferrer">12 quartiers prioritaires</a> ·
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240" target="_blank" rel="noopener noreferrer">date limite : 12 mars 2027</a>
+      <span class="chiffres-src">Sources vérifiées le 29 novembre 2026.</span>
+    </p>
 
     <footer class="pied">
       <p>
@@ -1200,6 +1197,17 @@
 
   document.getElementById("btn-vers-inscription").addEventListener("click", function(){
     aller("inscription");
+  });
+
+  /* ---------- Hero tiles ---------- */
+  document.getElementById("tuile-bureau").addEventListener("click", function(){
+    var champ = document.getElementById("adresse");
+    champ.scrollIntoView({behavior:"smooth", block:"center"});
+    champ.focus({preventScroll:true});
+  });
+
+  document.getElementById("tuile-verif").addEventListener("click", function(){
+    aller("verif");
   });
 
 })();
