@@ -29,11 +29,13 @@ The hero carries three actions, not statistics:
 
 | Tile | What it does |
 |---|---|
-| **1 — Je trouve mon bureau de vote** | Scrolls to the address field and puts the cursor in it |
-| **2 — Je vérifie mon inscription** | Opens the Check screen |
-| **3 — Je vote le 18 avril** | Opens the France insoumise programme, *L'Avenir en commun*, in a new tab |
+| **Je trouve mon bureau de vote** | Opens the address, map and station-list panels, scrolls to the address field and puts the cursor in it |
+| **Je vérifie mon inscription** | Opens the Check screen |
+| **Je vote le 18 avril** | Opens the France insoumise programme, *L'Avenir en commun*, in a new tab |
 
 The figures that used to sit in the hero (42 752 inhabitants, 12 neighbourhoods, 12 March deadline) are now a single line of plain links just above the footer, with their verification date.
+
+The three search panels are initially hidden behind `#volets-bureau`; the first tile reveals them and refreshes Leaflet's dimensions. The registration-deadline banner sits directly below the hero in a more prominent orange treatment, so it remains visible even while the panels are closed.
 
 ## Address autocomplete
 

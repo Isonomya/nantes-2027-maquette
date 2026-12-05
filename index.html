@@ -141,9 +141,26 @@
   .stat:hover{background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); text-decoration:none}
   .stat:active{transform:scale(.98)}
   .stat:focus-visible{outline:3px solid #fff; outline-offset:2px}
-  .stat b{display:block; font-size:1.05rem; font-weight:800; letter-spacing:-.02em}
-  .stat span{display:block; font-size:.66rem; color:#c7d2fe; line-height:1.25; margin-top:.1rem}
+  .stat span{display:block; font-size:.8rem; font-weight:600; color:#eef2ff; line-height:1.3}
   button.stat{font-family:inherit; cursor:pointer; width:100%}
+  .banniere.banniere-prominent{
+    background:linear-gradient(135deg,#fff7ed,#ffedd5);
+    border:1.5px solid #fb923c;
+    border-left:5px solid #ea580c;
+    border-radius:var(--r-lg);
+    padding:1.05rem 1.15rem;
+    font-size:.94rem; line-height:1.55;
+    color:#7c2d12;
+    box-shadow:var(--sh-2);
+    margin:0;
+  }
+  .banniere.banniere-prominent strong{color:#9a3412}
+  .banniere.banniere-prominent .banniere-titre{
+    display:block; font-size:.76rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.06em;
+    color:#c2410c; margin-bottom:.25rem;
+  }
+  .volets-bureau[hidden]{display:none}
   .chiffres{
     margin:1rem 0 .25rem; text-align:center;
     font-size:.8rem; color:var(--muted); line-height:1.6;
@@ -405,60 +422,63 @@
     <h2 id="t-accueil">Trouvez votre bureau<br>de vote à <em>Nantes</em>.</h2>
     <p>Vérifiez en 30 secondes si vous êtes inscrit. Gratuit, sans compte, aucune donnée conservée.</p>
     <div class="stats">
-      <button class="stat" type="button" id="tuile-bureau">
-        <b>1</b><span>Je trouve mon bureau de vote</span>
+      <button class="stat" type="button" id="tuile-bureau" aria-expanded="false" aria-controls="volets-bureau">
+        <span>Je trouve mon bureau de vote</span>
       </button>
       <button class="stat" type="button" id="tuile-verif">
-        <b>2</b><span>Je vérifie mon inscription</span>
+        <span>Je vérifie mon inscription</span>
       </button>
       <a class="stat" href="https://melenchon2027.fr/programme/decouvrir/" target="_blank" rel="noopener noreferrer"
          aria-label="Je vote le 18 avril 2027. Ouvrir le programme de la France insoumise, L'Avenir en commun.">
-        <b>3</b><span>Je vote le 18 avril</span>
+        <span>Je vote le 18 avril</span>
       </a>
     </div>
   </div>
 
   <div class="pad sheet">
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-        Où votez-vous&nbsp;?
-      </h3>
-      <label for="adresse">Votre adresse complète</label>
-      <div class="autocomplete">
-        <input type="text" id="adresse" placeholder="12 rue de la Bottière, 44100 Nantes"
-               autocomplete="off" role="combobox" aria-autocomplete="list"
-               aria-expanded="false" aria-controls="suggestions" aria-describedby="adresse-aide">
-        <ul class="suggestions" id="suggestions" role="listbox" aria-label="Adresses proposées" hidden></ul>
-      </div>
-      <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
-        et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
-      <button class="btn" id="btn-chercher">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        Trouver mon bureau de vote
-      </button>
-    </div>
-
-    <div id="zone-resultat"></div>
-
-    <div id="carte" role="img" aria-label="Carte des bureaux de vote de Nantes"></div>
-
-    <div class="card">
-      <h3>
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-        Ou choisir dans la liste
-      </h3>
-      <label for="filtre-bureau" class="sr">Filtrer les bureaux</label>
-      <input type="text" id="filtre-bureau" placeholder="Filtrer par nom d'école…">
-      <div class="liste-bureaux" id="liste-bureaux"></div>
-      <p class="liste-note" id="liste-note" hidden></p>
-    </div>
-
-    <div class="banniere">
-      <strong>À retenir :</strong> pour voter le 18 avril 2027, il faut être inscrit
+    <div class="banniere banniere-prominent">
+      <span class="banniere-titre">À retenir</span>
+      Pour voter le 18 avril 2027, il faut être inscrit
       <strong>au plus tard le 12 mars 2027</strong> — ou le 8 avril 2027 si vous avez 18 ans
       cette année-là, venez de déménager, venez d'obtenir la nationalité française, ou venez
       de recouvrer votre droit de vote.
+    </div>
+
+    <div class="volets-bureau" id="volets-bureau" hidden>
+      <div class="card">
+        <h3>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          Où votez-vous&nbsp;?
+        </h3>
+        <label for="adresse">Votre adresse complète</label>
+        <div class="autocomplete">
+          <input type="text" id="adresse" placeholder="12 rue de la Bottière, 44100 Nantes"
+                 autocomplete="off" role="combobox" aria-autocomplete="list"
+                 aria-expanded="false" aria-controls="suggestions" aria-describedby="adresse-aide">
+          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Adresses proposées" hidden></ul>
+        </div>
+        <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
+          et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
+        <button class="btn" id="btn-chercher">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Trouver mon bureau de vote
+        </button>
+      </div>
+
+      <div id="zone-resultat"></div>
+
+      <div id="carte" role="img" aria-label="Carte des bureaux de vote de Nantes"></div>
+
+      <div class="card">
+        <h3>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          Ou choisir dans la liste
+        </h3>
+        <label for="filtre-bureau" class="sr">Filtrer les bureaux</label>
+        <input type="text" id="filtre-bureau" placeholder="Filtrer par nom d'école…">
+        <div class="liste-bureaux" id="liste-bureaux"></div>
+        <p class="liste-note" id="liste-note" hidden></p>
+      </div>
     </div>
 
     <p class="chiffres">
@@ -1201,6 +1221,13 @@
 
   /* ---------- Hero tiles ---------- */
   document.getElementById("tuile-bureau").addEventListener("click", function(){
+    var volets = document.getElementById("volets-bureau");
+    var wasHidden = volets.hidden;
+    if(wasHidden){
+      volets.hidden = false;
+      this.setAttribute("aria-expanded", "true");
+      carte.invalidateSize();
+    }
     var champ = document.getElementById("adresse");
     champ.scrollIntoView({behavior:"smooth", block:"center"});
     champ.focus({preventScroll:true});
