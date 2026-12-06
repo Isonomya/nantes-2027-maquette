@@ -166,7 +166,10 @@
     font-size:.8rem; color:var(--muted); line-height:1.6;
   }
   .chiffres a{color:var(--brand); text-decoration:underline}
-  .chiffres-src{display:block; font-size:.72rem; color:var(--muted-2); margin-top:.15rem}
+  .chiffres a,.pied a,.source a{
+    display:inline-flex; align-items:center; min-height:44px;
+  }
+  .chiffres-src{display:block; font-size:.72rem; color:var(--muted); margin-top:.15rem}
   .hero p.hero-source{
     margin:.9rem 0 0; font-size:.8rem; line-height:1.55;
     color:#dbeafe; max-width:none;
@@ -250,7 +253,8 @@
     outline:3px solid var(--brand); outline-offset:2px; border-radius:6px;
   }
   .champ{margin:.85rem 0}
-
+  .champ-erreur{margin:.35rem 0 0; color:#b91c1c; font-size:.82rem; line-height:1.45}
+  input[aria-invalid="true"]{border-color:#b91c1c}
   /* ---------- Buttons ---------- */
   .btn{
     font-family:inherit; font-size:.98rem; font-weight:700;
@@ -373,10 +377,10 @@
     color:var(--muted-2); font-family:inherit;
     padding:.55rem .1rem .5rem;
     display:flex; flex-direction:column; align-items:center; gap:.22rem;
-    font-size:.63rem; font-weight:650; letter-spacing:.01em;
+    font-size:.75rem; font-weight:650; letter-spacing:0;
     transition:color .15s;
     position:relative;
-    min-height:52px;
+    min-height:60px;
   }
   nav.tabs button svg{width:21px; height:21px; stroke-width:1.9}
   nav.tabs button:hover{color:var(--brand)}
@@ -459,13 +463,14 @@
         </div>
         <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
           et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
+        <p class="champ-erreur" id="erreur-adresse" hidden></p>
         <button class="btn" id="btn-chercher">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           Trouver mon bureau de vote
         </button>
       </div>
 
-      <div id="zone-resultat"></div>
+      <div id="zone-resultat" role="status" aria-live="polite" tabindex="-1"></div>
 
       <div id="carte" role="img" aria-label="Carte des bureaux de vote de Nantes"></div>
 
@@ -571,26 +576,33 @@
     </div>
 
     <div class="card">
+      <p class="aide" id="inscription-obligatoires">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
       <div class="champ">
-        <label for="i-nom">Nom et prénom</label>
-        <input type="text" id="i-nom" autocomplete="name">
+        <label for="i-nom">Nom et prénom <span aria-hidden="true">*</span></label>
+        <input type="text" id="i-nom" autocomplete="name" required aria-describedby="inscription-obligatoires">
+        <p class="champ-erreur" id="erreur-i-nom" hidden></p>
       </div>
       <div class="champ">
-        <label for="i-naissance">Date de naissance</label>
-        <input type="text" id="i-naissance" placeholder="JJ/MM/AAAA" inputmode="numeric">
+        <label for="i-naissance">Date de naissance <span aria-hidden="true">*</span></label>
+        <input type="text" id="i-naissance" placeholder="JJ/MM/AAAA" inputmode="numeric" required aria-describedby="i-naissance-aide">
+        <p class="aide" id="i-naissance-aide">Format : JJ/MM/AAAA. Exemple : 14/05/1980.</p>
+        <p class="champ-erreur" id="erreur-i-naissance" hidden></p>
       </div>
       <div class="champ">
-        <label for="i-adresse">Adresse actuelle</label>
-        <input type="text" id="i-adresse" autocomplete="street-address">
+        <label for="i-adresse">Adresse actuelle <span aria-hidden="true">*</span></label>
+        <input type="text" id="i-adresse" autocomplete="street-address" required aria-describedby="inscription-obligatoires">
+        <p class="champ-erreur" id="erreur-i-adresse" hidden></p>
       </div>
       <div class="champ">
-        <label for="i-commune">Commune</label>
-        <input type="text" id="i-commune" value="Nantes">
+        <label for="i-commune">Commune <span aria-hidden="true">*</span></label>
+        <input type="text" id="i-commune" value="Nantes" required aria-describedby="i-commune-aide">
+        <p class="aide" id="i-commune-aide">Cette maquette concerne uniquement Nantes.</p>
+        <p class="champ-erreur" id="erreur-i-commune" hidden></p>
       </div>
       <button class="btn" id="btn-generer">Générer mon dossier</button>
     </div>
 
-    <div id="zone-dossier"></div>
+    <div id="zone-dossier" role="status" aria-live="polite" tabindex="-1"></div>
 
     <div class="card">
       <h3>Les pièces à préparer</h3>
@@ -1089,13 +1101,44 @@
     if(!e.target.closest(".autocomplete")){ fermerSuggestions(); }
   });
 
+  /* ---------- Form feedback and focus ---------- */
+  function definirErreurChamp(champ, message){
+    var erreur = document.getElementById("erreur-" + champ.id);
+    champ.setAttribute("aria-invalid", "true");
+    var descriptions = (champ.getAttribute("aria-describedby") || "").split(" ")
+      .filter(function(id){ return id && id !== erreur.id; });
+    descriptions.push(erreur.id);
+    champ.setAttribute("aria-describedby", descriptions.join(" "));
+    erreur.textContent = message;
+    erreur.hidden = false;
+  }
+
+  function effacerErreurChamp(champ){
+    var erreur = document.getElementById("erreur-" + champ.id);
+    champ.removeAttribute("aria-invalid");
+    var descriptions = (champ.getAttribute("aria-describedby") || "").split(" ")
+      .filter(function(id){ return id && id !== erreur.id; });
+    if(descriptions.length){ champ.setAttribute("aria-describedby", descriptions.join(" ")); }
+    else { champ.removeAttribute("aria-describedby"); }
+    erreur.textContent = "";
+    erreur.hidden = true;
+  }
+
+  function afficherErreurRecherche(message){
+    var zone = document.getElementById("zone-resultat");
+    definirErreurChamp(champAdresse, message);
+    zone.setAttribute("role", "alert");
+    zone.innerHTML = '<div class="resultat attention"><strong>Adresse à vérifier</strong>' +
+      echapper(message) + '</div>';
+    champAdresse.focus();
+  }
+
   /* ---------- Nearest polling station ---------- */
   function chercherBureau(lon, lat, label, ville){
     var zone = document.getElementById("zone-resultat");
     if((ville || "").toLowerCase() !== "nantes"){
-      zone.innerHTML = '<div class="resultat attention"><strong>Hors périmètre</strong>' +
-        'Cette adresse est à ' + echapper(ville || "une autre commune") +
-        '. Cette maquette ne couvre que Nantes.</div>';
+      afficherErreurRecherche('Cette adresse est à ' + (ville || "une autre commune") +
+        '. Cette maquette ne couvre que Nantes.');
       return;
     }
     var meilleur = null, dmin = Infinity;
@@ -1110,48 +1153,112 @@
       afficherBureau(meilleur);
       zone.insertAdjacentHTML("afterbegin",
         '<p class="meta">Adresse trouvée : ' + echapper(label) + '</p>');
+      zone.setAttribute("role", "status");
+      zone.focus({preventScroll:true});
+      zone.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
   }
+
+  champAdresse.addEventListener("input", function(){ effacerErreurChamp(champAdresse); });
 
   document.getElementById("btn-chercher").addEventListener("click", function(){
     var q = champAdresse.value.trim();
     var zone = document.getElementById("zone-resultat");
+    effacerErreurChamp(champAdresse);
     if(!q){
-      zone.innerHTML = '<div class="resultat attention"><strong>Entrez une adresse</strong>' +
-        'Par exemple : 12 rue de la Bottière, 44100 Nantes.</div>';
+      afficherErreurRecherche('Entrez une adresse, par exemple : 12 rue de la Bottière, 44100 Nantes.');
       return;
     }
+    zone.setAttribute("role", "status");
     zone.innerHTML = '<div class="resultat"><strong>Recherche…</strong>Un instant.</div>';
     var url = "https://api-adresse.data.gouv.fr/search/?limit=1&q=" + encodeURIComponent(q);
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(!d.features || !d.features.length){
-        zone.innerHTML = '<div class="resultat attention"><strong>Adresse introuvable</strong>' +
-          'Ajoutez le code postal, ou choisissez dans la liste ci-dessous.</div>';
+        afficherErreurRecherche('Adresse introuvable. Ajoutez le code postal, ou choisissez dans la liste ci-dessous.');
         return;
       }
       var f = d.features[0];
       chercherBureau(f.geometry.coordinates[0], f.geometry.coordinates[1],
                      f.properties.label, f.properties.city);
     }).catch(function(){
-      zone.innerHTML = '<div class="resultat attention"><strong>Recherche indisponible</strong>' +
-        'Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste.</div>';
+      afficherErreurRecherche('Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste ci-dessous.');
     });
   });
 
   /* ---------- Registration file generation ---------- */
+  var champsInscription = ["i-nom", "i-naissance", "i-adresse", "i-commune"].map(function(id){
+    return document.getElementById(id);
+  });
+  champsInscription.forEach(function(champ){
+    champ.addEventListener("input", function(){ effacerErreurChamp(champ); });
+  });
+
+  function dateNaissanceValide(valeur){
+    var morceaux = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valeur);
+    if(!morceaux){ return {valide:false, message:"Utilisez le format JJ/MM/AAAA, par exemple 14/05/1980."}; }
+    var jour = parseInt(morceaux[1], 10);
+    var mois = parseInt(morceaux[2], 10);
+    var annee = parseInt(morceaux[3], 10);
+    var date = new Date(annee, mois - 1, jour);
+    if(date.getFullYear() !== annee || date.getMonth() !== mois - 1 || date.getDate() !== jour){
+      return {valide:false, message:"Cette date n’existe pas. Vérifiez le jour, le mois et l’année."};
+    }
+    var maintenant = new Date();
+    if(date.getTime() > maintenant.getTime()){
+      return {valide:false, message:"La date de naissance ne peut pas être dans le futur."};
+    }
+    if(annee < maintenant.getFullYear() - 120){
+      return {valide:false, message:"Vérifiez l’année de naissance."};
+    }
+    return {valide:true};
+  }
+
+  function afficherErreurDossier(champ){
+    var zone = document.getElementById("zone-dossier");
+    zone.setAttribute("role", "alert");
+    zone.innerHTML = '<div class="resultat attention"><strong>Dossier non généré</strong>' +
+      'Corrigez les champs indiqués, puis cliquez de nouveau sur « Générer mon dossier ».</div>';
+    champ.focus();
+  }
+
   document.getElementById("btn-generer").addEventListener("click", function(){
     var nom = document.getElementById("i-nom").value.trim();
     var naiss = document.getElementById("i-naissance").value.trim();
     var adr = document.getElementById("i-adresse").value.trim();
     var com = document.getElementById("i-commune").value.trim();
     var zone = document.getElementById("zone-dossier");
+    var premiErreur = null;
+    var date = dateNaissanceValide(naiss);
 
-    if(!nom || !adr){
-      zone.innerHTML = '<div class="resultat attention"><strong>Il manque des informations</strong>' +
-        'Le nom et l\'adresse sont nécessaires pour produire le dossier.</div>';
+    champsInscription.forEach(effacerErreurChamp);
+    if(!nom){
+      definirErreurChamp(document.getElementById("i-nom"), "Indiquez votre nom et votre prénom.");
+      premiErreur = document.getElementById("i-nom");
+    }
+    if(!naiss){
+      definirErreurChamp(document.getElementById("i-naissance"), "Indiquez votre date de naissance au format JJ/MM/AAAA.");
+      if(!premiErreur){ premiErreur = document.getElementById("i-naissance"); }
+    } else if(!date.valide){
+      definirErreurChamp(document.getElementById("i-naissance"), date.message);
+      if(!premiErreur){ premiErreur = document.getElementById("i-naissance"); }
+    }
+    if(!adr){
+      definirErreurChamp(document.getElementById("i-adresse"), "Indiquez votre adresse actuelle.");
+      if(!premiErreur){ premiErreur = document.getElementById("i-adresse"); }
+    }
+    if(!com){
+      definirErreurChamp(document.getElementById("i-commune"), "Indiquez votre commune.");
+      if(!premiErreur){ premiErreur = document.getElementById("i-commune"); }
+    } else if(com.toLowerCase() !== "nantes"){
+      definirErreurChamp(document.getElementById("i-commune"), "Cette maquette concerne uniquement Nantes. Vérifiez la commune ou utilisez le service officiel de votre commune.");
+      if(!premiErreur){ premiErreur = document.getElementById("i-commune"); }
+    }
+    if(premiErreur){
+      afficherErreurDossier(premiErreur, "Corrigez les champs indiqués avant de générer le dossier.");
       return;
     }
 
+    zone.setAttribute("role", "status");
     zone.innerHTML =
       '<div class="resultat ok"><strong>Votre dossier est prêt</strong>' +
       'Il n\'est pas envoyé : il reste sur votre écran. Imprimez-le, ou recopiez-le ' +
@@ -1159,7 +1266,7 @@
       '<div class="card">' +
         '<h3>Récapitulatif</h3>' +
         '<p><strong>Nom et prénom :</strong> ' + echapper(nom) + '<br>' +
-        '<strong>Date de naissance :</strong> ' + (naiss ? echapper(naiss) : "à compléter") + '<br>' +
+        '<strong>Date de naissance :</strong> ' + echapper(naiss) + '<br>' +
         '<strong>Adresse :</strong> ' + echapper(adr) + '<br>' +
         '<strong>Commune :</strong> ' + echapper(com) + '</p>' +
         '<p class="aide">Ces informations ne sont pas enregistrées. Fermez la page, ' +
@@ -1173,6 +1280,8 @@
         '<p class="aide">Dépôt en mairie jusqu\'au 12 mars 2027, ou 8 avril 2027 ' +
         'dans les cas particuliers.</p>' +
       '</div>';
+    zone.focus({preventScroll:true});
+    zone.scrollIntoView({behavior:"smooth", block:"nearest"});
   });
 
   /* ---------- Collective creation ---------- */
