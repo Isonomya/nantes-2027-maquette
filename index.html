@@ -9,35 +9,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='23' font-size='17' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  /* ---------- Design tokens ---------- */
   :root{
-    --ink:#0b1220;
-    --ink-2:#1e293b;
-    --muted:#475569;
-    --muted-2:#64748b;
-    --line:#e2e8f0;
-    --bg:#f6f7fb;
-    --card:#ffffff;
-
-    --brand:#2563eb;
-    --brand-2:#7c3aed;
-    --brand-soft:#eff4ff;
-    --accent:#f43f5e;
-    --ok:#059669;
-    --ok-soft:#ecfdf5;
-    --warn:#b45309;
-    --warn-soft:#fffbeb;
-
+    --ink:#0b1220; --ink-2:#1e293b; --muted:#475569; --muted-2:#64748b;
+    --line:#e2e8f0; --bg:#f6f7fb; --card:#ffffff;
+    --brand:#2563eb; --brand-2:#7c3aed; --brand-soft:#eff4ff;
+    --accent:#f43f5e; --ok:#059669; --ok-soft:#ecfdf5;
+    --warn:#b45309; --warn-soft:#fffbeb;
     --grad:linear-gradient(135deg,#1e3a8a 0%,#4c1d95 55%,#7c3aed 100%);
     --grad-btn:linear-gradient(135deg,#2563eb,#7c3aed);
-
     --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px;
     --sh-1:0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
     --sh-2:0 4px 12px rgba(15,23,42,.07), 0 2px 4px rgba(15,23,42,.04);
     --sh-3:0 12px 32px rgba(15,23,42,.12), 0 4px 8px rgba(15,23,42,.05);
     --sh-brand:0 8px 24px rgba(37,99,235,.28);
   }
-
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
@@ -50,8 +35,6 @@
   }
   a{color:var(--brand); text-decoration:none}
   a:hover{text-decoration:underline}
-
-  /* ---------- App bar ---------- */
   .appbar{
     position:sticky; top:0; z-index:1200;
     background:rgba(11,18,32,.82);
@@ -69,18 +52,13 @@
     color:#fff; font-weight:800; font-size:.95rem;
     box-shadow:0 4px 12px rgba(37,99,235,.4);
   }
-  .appbar h1{
-    font-size:.98rem; margin:0; font-weight:650; color:#fff;
-    letter-spacing:-.01em;
-  }
+  .appbar h1{font-size:.98rem; margin:0; font-weight:650; color:#fff; letter-spacing:-.01em;}
   .pill{
     font-size:.62rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
     color:#c7d2fe; background:rgba(124,58,237,.28);
     border:1px solid rgba(199,210,254,.25);
     padding:.16rem .45rem; border-radius:999px;
   }
-
-  /* ---------- Layout ---------- */
   main{max-width:640px; margin:0 auto; padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   .ecran{display:none}
   .ecran.actif{display:block; animation:enter .28s cubic-bezier(.22,1,.36,1)}
@@ -90,12 +68,9 @@
     *{transition:none !important}
   }
   .pad{padding:0 1rem}
-
-  /* ---------- Hero ---------- */
   .hero{
     position:relative; overflow:hidden;
-    background:var(--grad);
-    color:#fff;
+    background:var(--grad); color:#fff;
     padding:1.6rem 1.25rem 4.5rem;
   }
   .hero::before{
@@ -119,17 +94,10 @@
     padding:.3rem .6rem; border-radius:999px; margin-bottom:.9rem;
   }
   .kicker .dot{width:6px; height:6px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.25)}
-  .hero h2{
-    font-size:1.85rem; line-height:1.15; margin:0 0 .6rem;
-    font-weight:800; letter-spacing:-.025em;
-  }
+  .hero h2{font-size:1.85rem; line-height:1.15; margin:0 0 .6rem; font-weight:800; letter-spacing:-.025em;}
   .hero h2 em{font-style:normal; color:#fda4af}
   .hero p{margin:0; color:#c7d2fe; font-size:.95rem; max-width:34ch}
-
-  .stats{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem;
-    margin-top:1.3rem;
-  }
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-top:1.3rem;}
   .stat{
     background:rgba(255,255,255,.1);
     border:1px solid rgba(255,255,255,.14);
@@ -161,55 +129,30 @@
     color:#c2410c; margin-bottom:.25rem;
   }
   .volets-bureau[hidden]{display:none}
-  .chiffres{
-    margin:1rem 0 .25rem; text-align:center;
-    font-size:.8rem; color:var(--muted); line-height:1.6;
-  }
+  .chiffres{margin:1rem 0 .25rem; text-align:center; font-size:.8rem; color:var(--muted); line-height:1.6;}
   .chiffres a{color:var(--brand); text-decoration:underline}
-  .chiffres a,.pied a,.source a{
-    display:inline-flex; align-items:center; min-height:44px;
-  }
+  .chiffres a,.pied a,.source a{display:inline-flex; align-items:center; min-height:44px;}
   .chiffres-src{display:block; font-size:.72rem; color:var(--muted); margin-top:.15rem}
-  .hero p.hero-source{
-    margin:.9rem 0 0; font-size:.8rem; line-height:1.55;
-    color:#dbeafe; max-width:none;
-  }
+  .hero p.hero-source{margin:.9rem 0 0; font-size:.8rem; line-height:1.55; color:#dbeafe; max-width:none;}
   .hero p.hero-source a{color:#ffffff; text-decoration:underline; text-underline-offset:2px}
-
-  /* ---------- Sheet overlapping the hero ---------- */
   .sheet{margin-top:-3.2rem; position:relative; z-index:2}
-
   .hero.compact{padding:1.25rem 1.25rem 3.6rem}
   .hero.compact h2{font-size:1.5rem; margin-bottom:.4rem}
   .hero.compact p{font-size:.9rem}
   .sheet{margin-top:-2.6rem; position:relative; z-index:2}
-
-  /* ---------- Cards ---------- */
   .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--r-lg);
-    padding:1.1rem;
-    margin:.85rem 0;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--r-lg); padding:1.1rem; margin:.85rem 0;
     box-shadow:var(--sh-2);
   }
   .card.tight{padding:.9rem}
-  .card h3{
-    font-size:.95rem; margin:0 0 .55rem; font-weight:700;
-    letter-spacing:-.01em; display:flex; align-items:center; gap:.45rem;
-  }
-  .card h3 .ico{
-    width:22px; height:22px; border-radius:7px; flex:0 0 auto;
-    background:var(--brand-soft); color:var(--brand);
-    display:grid; place-items:center;
-  }
+  .card h3{font-size:.95rem; margin:0 0 .55rem; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:.45rem;}
+  .card h3 .ico{width:22px; height:22px; border-radius:7px; flex:0 0 auto; background:var(--brand-soft); color:var(--brand); display:grid; place-items:center;}
   .card h3 .ico svg{width:13px; height:13px}
   p{margin:.55rem 0}
   .lede{color:var(--muted); font-size:.92rem}
   .aide{font-size:.8rem; color:var(--muted); margin-top:.4rem; line-height:1.45}
   @media (max-width:420px){ .aide{font-size:.875rem} }
-
-  /* ---------- Forms ---------- */
   label{display:block; font-weight:650; font-size:.85rem; margin-bottom:.35rem; color:var(--ink-2)}
   input[type=text],input[type=email],select{
     width:100%; padding:.85rem .9rem; font-size:1rem;
@@ -219,8 +162,6 @@
     -webkit-appearance:none; appearance:none;
   }
   input::placeholder{color:#94a3b8; opacity:1}
-
-  /* ---------- Address autocomplete ---------- */
   .autocomplete{position:relative}
   .suggestions{
     position:absolute; left:0; right:0; top:calc(100% + .35rem); z-index:60;
@@ -245,17 +186,11 @@
     background-repeat:no-repeat; background-position:right .9rem center;
     padding-right:2.4rem;
   }
-  input:focus,select:focus{
-    outline:none; border-color:var(--brand);
-    box-shadow:0 0 0 4px rgba(37,99,235,.14);
-  }
-  button:focus-visible,a:focus-visible{
-    outline:3px solid var(--brand); outline-offset:2px; border-radius:6px;
-  }
+  input:focus,select:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(37,99,235,.14);}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--brand); outline-offset:2px; border-radius:6px;}
   .champ{margin:.85rem 0}
   .champ-erreur{margin:.35rem 0 0; color:#b91c1c; font-size:.82rem; line-height:1.45}
   input[aria-invalid="true"]{border-color:#b91c1c}
-  /* ---------- Buttons ---------- */
   .btn{
     font-family:inherit; font-size:.98rem; font-weight:700;
     padding:.9rem 1.1rem; border-radius:var(--r-md);
@@ -268,19 +203,11 @@
   .btn:hover{filter:brightness(1.06)}
   .btn:active{transform:scale(.985)}
   .btn svg{width:16px; height:16px}
-  .btn.ghost{
-    background:#fff; color:var(--brand);
-    border:1.5px solid var(--brand); box-shadow:none;
-  }
+  .btn.ghost{background:#fff; color:var(--brand); border:1.5px solid var(--brand); box-shadow:none;}
   .btn.ghost:hover{background:var(--brand-soft)}
-  .btn.soft{
-    background:var(--brand-soft); color:var(--brand);
-    border:1px solid #dbeafe; box-shadow:none;
-  }
+  .btn.soft{background:var(--brand-soft); color:var(--brand); border:1px solid #dbeafe; box-shadow:none;}
   .btn.soft:hover{background:#e0ebff}
   .btn.sm{padding:.65rem .9rem; font-size:.88rem; width:auto}
-
-  /* ---------- Result blocks ---------- */
   .resultat{
     border-radius:var(--r-md); padding:.9rem 1rem; margin:.85rem 0;
     background:var(--brand-soft); border:1px solid #dbeafe;
@@ -290,79 +217,22 @@
   .resultat.attention{background:var(--warn-soft); border-color:#fde68a; border-left-color:var(--warn)}
   .resultat strong{display:block; font-size:.98rem; margin-bottom:.15rem; letter-spacing:-.01em}
   .meta{font-size:.8rem; color:var(--muted); margin-top:.35rem; line-height:1.45}
-
-  /* ---------- Source line ---------- */
-  .source{
-    font-size:.75rem; color:var(--muted);
-    border-top:1px solid var(--line);
-    padding-top:.55rem; margin-top:.75rem; line-height:1.5;
-  }
+  .source{font-size:.75rem; color:var(--muted); border-top:1px solid var(--line); padding-top:.55rem; margin-top:.75rem; line-height:1.5;}
   .source a{color:var(--brand); text-decoration:underline}
   a[target="_blank"]::after{content:" \2197"; font-size:.85em}
-
-  /* ---------- Map ---------- */
   #carte{
     height:300px; border-radius:var(--r-lg); margin:.85rem 0;
     background:#e8edf5; box-shadow:var(--sh-2); overflow:hidden;
     border:1px solid var(--line);
   }
   .leaflet-container{border-radius:var(--r-lg); font-family:inherit}
-
-  /* ---------- Station list ---------- */
-  .liste-bureaux{
-    max-height:250px; overflow-y:auto; margin-top:.6rem;
-    border:1px solid var(--line); border-radius:var(--r-md);
-    -webkit-overflow-scrolling:touch;
-  }
-  .liste-bureaux button{
-    width:100%; text-align:left; background:#fff; color:var(--ink);
-    border:none; border-bottom:1px solid var(--line);
-    padding:.7rem .9rem .7rem 1rem; font-weight:500; font-size:.88rem;
-    font-family:inherit; cursor:pointer; display:flex; align-items:center; gap:.65rem;
-    transition:background .12s;
-  }
-  .liste-bureaux button::after{
-    content:"\203A"; margin-left:auto; color:var(--muted-2);
-    font-size:1.15rem; line-height:1; flex:0 0 auto;
-  }
-  .liste-bureaux button:hover{background:var(--brand-soft)}
-  .liste-bureaux button:last-child{border-bottom:none}
-  .liste-bureaux .num{
-    font-weight:800; color:var(--brand); font-size:.78rem;
-    background:var(--brand-soft); border-radius:6px;
-    padding:.1rem .35rem; flex:0 0 auto; min-width:2.2rem; text-align:center;
-  }
-  .liste-note{
-    margin:.5rem 0 0; padding:.6rem .8rem; font-size:.8rem;
-    color:var(--muted); background:#f8fafc;
-    border:1px solid var(--line); border-radius:var(--r-sm);
-  }
-
-  /* ---------- How it works ---------- */
   .steps{display:grid; gap:.6rem; margin:.85rem 0}
-  .step{
-    display:flex; gap:.8rem; align-items:flex-start;
-    background:#fff; border:1px solid var(--line);
-    border-radius:var(--r-md); padding:.85rem; box-shadow:var(--sh-1);
-  }
-  .step .n{
-    width:26px; height:26px; border-radius:50%; flex:0 0 auto;
-    background:var(--grad-btn); color:#fff;
-    display:grid; place-items:center; font-size:.78rem; font-weight:800;
-  }
+  .step{display:flex; gap:.8rem; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:var(--r-md); padding:.85rem; box-shadow:var(--sh-1);}
+  .step .n{width:26px; height:26px; border-radius:50%; flex:0 0 auto; background:var(--grad-btn); color:#fff; display:grid; place-items:center; font-size:.78rem; font-weight:800;}
   .step b{display:block; font-size:.9rem; letter-spacing:-.01em}
   .step span{display:block; font-size:.82rem; color:var(--muted); line-height:1.4}
-
-  /* ---------- Banner ---------- */
-  .banniere{
-    background:linear-gradient(135deg,#fff7ed,#fffbeb);
-    border:1px solid #fed7aa; border-radius:var(--r-md);
-    padding:.85rem 1rem; font-size:.86rem; margin:.85rem 0;
-    color:#7c2d12; line-height:1.5;
-  }
+  .banniere{background:linear-gradient(135deg,#fff7ed,#fffbeb); border:1px solid #fed7aa; border-radius:var(--r-md); padding:.85rem 1rem; font-size:.86rem; margin:.85rem 0; color:#7c2d12; line-height:1.5;}
   .banniere strong{color:#9a3412}
-
-  /* ---------- Tab bar ---------- */
   nav.tabs{
     position:fixed; bottom:0; left:0; right:0; z-index:1200;
     background:rgba(255,255,255,.92);
@@ -378,9 +248,7 @@
     padding:.55rem .1rem .5rem;
     display:flex; flex-direction:column; align-items:center; gap:.22rem;
     font-size:.75rem; font-weight:650; letter-spacing:0;
-    transition:color .15s;
-    position:relative;
-    min-height:60px;
+    transition:color .15s; position:relative; min-height:60px;
   }
   nav.tabs button svg{width:21px; height:21px; stroke-width:1.9}
   nav.tabs button:hover{color:var(--brand)}
@@ -389,24 +257,57 @@
     content:""; position:absolute; top:0; left:50%; transform:translateX(-50%);
     width:26px; height:3px; border-radius:0 0 3px 3px; background:var(--grad-btn);
   }
-
-  /* ---------- Utilities ---------- */
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   ul{padding-left:1.15rem; margin:.55rem 0}
   li{margin:.35rem 0}
   .row{display:flex; gap:.5rem; align-items:center}
   .divider{height:1px; background:var(--line); margin:1rem 0}
-  .tagline{
-    text-align:center; font-size:.75rem; color:var(--muted);
-    padding:1.2rem 1rem .5rem; line-height:1.55;
-  }
-  .pied{
-    margin:1rem 0 .25rem; padding:.75rem 1rem 0;
-    border-top:1px solid var(--line);
-    text-align:center; font-size:.8rem; color:var(--muted); line-height:1.55;
-  }
+  .tagline{text-align:center; font-size:.75rem; color:var(--muted); padding:1.2rem 1rem .5rem; line-height:1.55;}
+  .pied{margin:1rem 0 .25rem; padding:.75rem 1rem 0; border-top:1px solid var(--line); text-align:center; font-size:.8rem; color:var(--muted); line-height:1.55;}
   .pied p{margin:.2rem 0}
   .pied a{color:var(--brand); text-decoration:underline}
+
+  /* ---------- Géolocalisation ---------- */
+  .geo-row{
+    display:flex; gap:.5rem; align-items:center; margin-top:.6rem; flex-wrap:wrap;
+  }
+  .btn-geo{
+    flex:1 1 auto; min-width:0;
+    background:#fff; color:var(--brand);
+    border:1.5px solid var(--brand); box-shadow:none;
+    font-size:.88rem; padding:.7rem .9rem;
+  }
+  .btn-geo:hover{background:var(--brand-soft)}
+  .btn-geo[disabled]{opacity:.55; cursor:wait}
+  .btn-geo .spinner{
+    width:14px; height:14px; border-radius:50%;
+    border:2px solid var(--brand-soft); border-top-color:var(--brand);
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Distance affichée dans le résultat */
+  .distance{
+    display:inline-flex; align-items:center; gap:.3rem;
+    font-size:.78rem; font-weight:700;
+    background:#fff; color:var(--brand);
+    border:1px solid #dbeafe; border-radius:999px;
+    padding:.18rem .55rem; margin-left:.35rem;
+    vertical-align:middle;
+  }
+  .distance svg{width:11px; height:11px}
+
+  /* Bouton itinéraire dans la carte résultat */
+  .actions-bureau{
+    display:flex; gap:.5rem; margin-top:.7rem; flex-wrap:wrap;
+  }
+  .actions-bureau .btn{
+    flex:1 1 140px; width:auto; font-size:.85rem; padding:.7rem .8rem;
+  }
+  .actions-bureau .btn svg{width:14px; height:14px}
+
+  /* Masquage */
+  .hidden{display:none !important;}
 </style>
 </head>
 <body>
@@ -426,7 +327,7 @@
     <h2 id="t-accueil">Trouvez votre bureau<br>de vote à <em>Nantes</em>.</h2>
     <p>Vérifiez en 30 secondes si vous êtes inscrit. Gratuit, sans compte, aucune donnée conservée.</p>
     <div class="stats">
-      <button class="stat" type="button" id="tuile-bureau" aria-expanded="false" aria-controls="volets-bureau">
+      <button class="stat" type="button" id="tuile-bureau" aria-expanded="true" aria-controls="volets-bureau">
         <span>Je trouve mon bureau de vote</span>
       </button>
       <button class="stat" type="button" id="tuile-verif">
@@ -448,42 +349,58 @@
       de recouvrer votre droit de vote.
     </div>
 
-    <div class="volets-bureau" id="volets-bureau" hidden>
-      <div class="card">
-        <h3>
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-          Où votez-vous&nbsp;?
-        </h3>
-        <label for="adresse">Votre adresse complète</label>
-        <div class="autocomplete">
-          <input type="text" id="adresse" placeholder="12 rue de la Bottière, 44100 Nantes"
-                 autocomplete="off" role="combobox" aria-autocomplete="list"
-                 aria-expanded="false" aria-controls="suggestions" aria-describedby="adresse-aide">
-          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Adresses proposées" hidden></ul>
+    <div class="volets-bureau" id="volets-bureau">
+      
+      <!-- BLOC DE RECHERCHE (Formulaire uniquement) -->
+      <div id="bloc-recherche-complet">
+        <div class="card">
+          <h3>
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            Où votez-vous&nbsp;?
+          </h3>
+          <label for="adresse">Votre adresse complète</label>
+          <div class="autocomplete">
+            <input type="text" id="adresse" placeholder="12 rue de la Bottière, 44100 Nantes"
+                   autocomplete="off" role="combobox" aria-autocomplete="list"
+                   aria-expanded="false" aria-controls="suggestions" aria-describedby="adresse-aide">
+            <ul class="suggestions" id="suggestions" role="listbox" aria-label="Adresses proposées" hidden></ul>
+          </div>
+          <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
+            et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
+          <p class="champ-erreur" id="erreur-adresse" hidden></p>
+          <button class="btn" id="btn-chercher">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            Trouver mon bureau de vote
+          </button>
+
+          <div class="geo-row">
+            <button class="btn btn-geo" id="btn-geo" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              </svg>
+              <span class="geo-label">Utiliser ma position</span>
+            </button>
+          </div>
+          <p class="aide" id="geo-aide">
+            Votre position reste sur votre appareil : elle sert uniquement à calculer le bureau le plus proche.
+          </p>
         </div>
-        <p class="aide" id="adresse-aide">Tapez votre adresse, puis choisissez dans la liste. Le code postal
-          et la commune sont vérifiés : cette maquette ne couvre que Nantes.</p>
-        <p class="champ-erreur" id="erreur-adresse" hidden></p>
-        <button class="btn" id="btn-chercher">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          Trouver mon bureau de vote
-        </button>
       </div>
 
+      <!-- LA CARTE EST ICI, TOUJOURS VISIBLE -->
+      <div id="carte" role="img" aria-label="Carte interactive des bureaux de vote de Nantes."></div>
+
+      <!-- ZONES DE RÉSULTAT -->
       <div id="zone-resultat" role="status" aria-live="polite" tabindex="-1"></div>
+      <div id="zone-erreur" role="alert" aria-live="assertive" tabindex="-1"></div>
+      
+      <!-- BOUTON POUR RECOMMENCER -->
+      <button class="btn ghost hidden" id="btn-reinitialiser" style="margin: 1rem 0 .5rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Faire une nouvelle recherche
+      </button>
 
-      <div id="carte" role="img" aria-label="Carte des bureaux de vote de Nantes"></div>
-
-      <div class="card">
-        <h3>
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-          Ou choisir dans la liste
-        </h3>
-        <label for="filtre-bureau" class="sr">Filtrer les bureaux</label>
-        <input type="text" id="filtre-bureau" placeholder="Filtrer par nom d'école…">
-        <div class="liste-bureaux" id="liste-bureaux"></div>
-        <p class="liste-note" id="liste-note" hidden></p>
-      </div>
     </div>
 
     <p class="chiffres">
@@ -500,6 +417,10 @@
         <a href="https://github.com/Isonomya/nantes-2027-maquette/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
       </p>
       <p>Maquette sans collecte de données. Elle ne remplace aucun service officiel.</p>
+      <p class="aide" style="margin-top:.6rem">
+        <strong>Votre position</strong> n'est jamais envoyée à un serveur : elle reste dans votre
+        navigateur et sert uniquement à calculer le bureau le plus proche et le lien d'itinéraire.
+      </p>
     </footer>
   </div>
 </section>
@@ -584,7 +505,7 @@
       </div>
       <div class="champ">
         <label for="i-naissance">Date de naissance <span aria-hidden="true">*</span></label>
-        <input type="text" id="i-naissance" placeholder="JJ/MM/AAAA" inputmode="numeric" required aria-describedby="i-naissance-aide">
+        <input type="text" id="i-naissance" placeholder="JJ/MM/AAAA" inputmode="numeric" required aria-describedby="i-naissance-aide inscription-obligatoires">
         <p class="aide" id="i-naissance-aide">Format : JJ/MM/AAAA. Exemple : 14/05/1980.</p>
         <p class="champ-erreur" id="erreur-i-naissance" hidden></p>
       </div>
@@ -595,7 +516,7 @@
       </div>
       <div class="champ">
         <label for="i-commune">Commune <span aria-hidden="true">*</span></label>
-        <input type="text" id="i-commune" value="Nantes" required aria-describedby="i-commune-aide">
+        <input type="text" id="i-commune" value="Nantes" required aria-describedby="i-commune-aide inscription-obligatoires">
         <p class="aide" id="i-commune-aide">Cette maquette concerne uniquement Nantes.</p>
         <p class="champ-erreur" id="erreur-i-commune" hidden></p>
       </div>
@@ -765,7 +686,7 @@
       </div>
       <div class="champ">
         <label for="c-contact">Votre contact</label>
-        <input type="email" id="c-contact" placeholder="vous@exemple.fr" autocomplete="email">
+        <input type="text" id="c-contact" placeholder="vous@exemple.fr ou 06 12 34 56 78" autocomplete="email">
         <p class="aide">Un seul champ suffit : e-mail ou téléphone.</p>
       </div>
       <div class="champ">
@@ -834,6 +755,57 @@
 (function(){
   "use strict";
 
+  /* ---------- Utilitaire ---------- */
+  function echapper(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------- Helpers géo ---------- */
+  function distanceMetres(lat1, lon1, lat2, lon2){
+    var R = 6371000;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lon2 - lon1) * Math.PI / 180;
+    var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function formaterDistance(m){
+    if(m < 50) return "à moins de 50 m";
+    if(m < 1000) return "à " + Math.round(m / 10) * 10 + " m";
+    if(m < 10000) return "à " + (m / 1000).toFixed(1).replace(".", ",") + " km";
+    return "à " + Math.round(m / 1000) + " km";
+  }
+
+  function lienItineraire(adresseB, latB, lonB){
+    var destination = "";
+    if (adresseB && adresseB.trim()) {
+      destination = encodeURIComponent(adresseB + ", Nantes");
+    } else {
+      destination = latB + "," + lonB;
+    }
+
+    var origin = "";
+    if(etat.positionDepart){
+      if (etat.positionDepart.isGeo) {
+         origin = "&origin=" + etat.positionDepart.lat + "," + etat.positionDepart.lon;
+      } else {
+         origin = "&origin=" + encodeURIComponent(etat.positionDepart.adresse);
+      }
+    }
+
+    return "https://www.google.com/maps/dir/?api=1" + origin +
+           "&destination=" + destination + "&travelmode=walking";
+  }
+
+  var etat = {
+    positionDepart: null, // {lat, lon, isGeo, adresse}
+    bureauSelectionne: null
+  };
+
   /* ---------- Navigation ---------- */
   var boutons = document.querySelectorAll("nav.tabs button");
   function aller(nom){
@@ -844,7 +816,12 @@
       if(b.dataset.ecran === nom){ b.setAttribute("aria-current","page"); }
       else { b.removeAttribute("aria-current"); }
     });
-    window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+    if(nom === "accueil"){
+      var volets = document.getElementById("volets-bureau");
+      if(volets) { volets.hidden = false; }
+      setTimeout(function(){ carte.invalidateSize(); }, 50);
+    }
+    window.scrollTo({top:0, behavior:"auto"});
   }
   boutons.forEach(function(b){
     b.addEventListener("click", function(){ aller(b.dataset.ecran); });
@@ -857,13 +834,13 @@
     attribution: "© OpenStreetMap"
   }).addTo(carte);
   var couche = L.layerGroup().addTo(carte);
+  var coucheRecherche = L.layerGroup().addTo(carte);
 
-  /* ---------- Data: Nantes Métropole open data ---------- */
+  /* ---------- Data ---------- */
   var API = "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/" +
             "244400404_decoupage-geographique-bureaux-vote-nantes-2015-2018/records" +
             "?limit=100&select=numero,lieu_nom,lieu_site,lieu_adresse,geo_point_2d";
 
-  /* Embedded fallback: 12 stations, so the page is never empty. */
   var REPLI = [
     {n:111,nom:"Molière",site:"Ecole Maternelle",adr:"2 Rue du Cheval Blanc",lat:47.216588,lon:-1.549899},
     {n:122,nom:"Stalingrad",site:"Groupe Scolaire",adr:"",lat:47.2265,lon:-1.5402},
@@ -880,8 +857,6 @@
   ];
 
   var bureaux = [];
-  var liste = document.getElementById("liste-bureaux");
-  var noteEl = document.getElementById("liste-note");
 
   function normaliser(r){
     var g = r.geo_point_2d || {};
@@ -908,40 +883,6 @@
       m.on("click", function(){ afficherBureau(b); });
       m.addTo(couche);
     });
-    remplirListe(document.getElementById("filtre-bureau").value);
-  }
-
-  function remplirListe(filtre){
-    liste.innerHTML = "";
-    var f = (filtre||"").toLowerCase();
-    var n = 0, total = 0;
-    bureaux.forEach(function(b){
-      var texte = (b.n + " " + b.nom + " " + b.site + " " + b.adr).toLowerCase();
-      if(f && texte.indexOf(f) === -1){ return; }
-      total++;
-      if(n >= 40){ return; }
-      n++;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.innerHTML = '<span class="num">' + b.n + '</span><span>' + b.site + " « " + b.nom + " »</span>";
-      btn.addEventListener("click", function(){
-        if(typeof b.lat === "number"){ carte.setView([b.lat, b.lon], 16); }
-        afficherBureau(b);
-        document.getElementById("zone-resultat").scrollIntoView({behavior:"smooth", block:"center"});
-      });
-      liste.appendChild(btn);
-    });
-    if(n === 0){
-      liste.innerHTML = '<p style="padding:.9rem; margin:0; color:#475569; font-size:.88rem">Aucun bureau ne correspond.</p>';
-      noteEl.hidden = true;
-      return;
-    }
-    if(total > n){
-      noteEl.textContent = n + " bureaux affichés sur " + total + ". Affinez la recherche pour voir les autres.";
-      noteEl.hidden = false;
-    } else {
-      noteEl.hidden = true;
-    }
   }
 
   function charger(){
@@ -959,26 +900,70 @@
       bureaux = REPLI.slice();
       dessiner();
       var z = document.getElementById("zone-resultat");
-      z.innerHTML = '<div class="resultat attention"><strong>Données en ligne indisponibles</strong>' +
-        'La liste affichée est un échantillon de 12 bureaux. La vraie plateforme charge les 200 ' +
-        'bureaux depuis l\'open data de Nantes Métropole.</div>';
+      if(z){
+        z.innerHTML = '<div class="resultat attention"><strong>Données en ligne indisponibles</strong>' +
+          'La carte affiche un échantillon de 12 bureaux. La vraie plateforme charge les 200 ' +
+          'bureaux depuis l\'open data de Nantes Métropole.</div>';
+      }
     });
   }
   charger();
 
-  document.getElementById("filtre-bureau").addEventListener("input", function(e){
-    remplirListe(e.target.value);
-  });
-
   /* ---------- Display one polling station ---------- */
   function afficherBureau(b){
-    var zone = document.getElementById("zone-resultat");
-    zone.innerHTML =
+    etat.bureauSelectionne = b;
+    var zoneRes = document.getElementById("zone-resultat");
+    
+    // Masquer le formulaire
+    document.getElementById("bloc-recherche-complet").classList.add("hidden");
+    // Afficher le bouton "Nouvelle recherche"
+    document.getElementById("btn-reinitialiser").classList.remove("hidden");
+    
+    // Recalculer la taille de la carte
+    setTimeout(function(){ carte.invalidateSize(); }, 50);
+
+    var adrText = b.adr ? echapper(b.adr) + ', Nantes' : 'Nantes';
+    var nomEcole = b.nom ? ' — ' + echapper(b.nom) : '';
+    var siteEcole = b.site ? ' — ' + echapper(b.site) : '';
+
+    var blocDistance = "";
+    if(etat.positionDepart && typeof b.lat === "number"){
+      var d = distanceMetres(etat.positionDepart.lat, etat.positionDepart.lon, b.lat, b.lon);
+      // On précise "vol d'oiseau" pour éviter la confusion avec l'itinéraire réel
+      blocDistance =
+        '<span class="distance" title="Distance à vol d\'oiseau">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg>' +
+          formaterDistance(d) + ' (vol d\'oiseau)' +
+        '</span>';
+    }
+
+    // Utilisation de l'adresse exacte pour l'itinéraire (plus fiable)
+    var blocActions = "";
+    if(typeof b.lat === "number" && typeof b.lon === "number"){
+      blocActions =
+        '<div class="actions-bureau">' +
+          '<a class="btn" href="' + echapper(lienItineraire(b.adr, b.lat, b.lon)) + '" ' +
+             'target="_blank" rel="noopener noreferrer">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M9 20l-6-3V5l6 3 6-3 6 3v12l-6-3-6 3z"/>' +
+              '<path d="M9 8v9M15 5v9"/>' +
+            '</svg>' +
+            'Itinéraire réel' +
+          '</a>' +
+        '</div>';
+    }
+
+    var blocMarche = "";
+    if(etat.positionDepart && typeof b.lat === "number"){
+      blocMarche = '<div class="meta">La distance d\'itinéraire à pied est calculée par Google Maps.</div>';
+    }
+
+    zoneRes.innerHTML =
       '<div class="resultat ok">' +
-        '<strong>Bureau ' + b.n + ' — ' + b.site + ' « ' + b.nom + ' »</strong>' +
-        (b.adr ? b.adr + ', Nantes' : 'Nantes') +
-        '<div class="meta">Vérifiez que c\'est bien le vôtre : le bureau dépend de votre adresse, ' +
-        'pas seulement du quartier.</div>' +
+        '<strong>Bureau ' + echapper(b.n) + nomEcole + siteEcole + blocDistance + '</strong>' +
+        adrText +
+        blocMarche +
+        blocActions +
       '</div>' +
       '<div class="card">' +
         '<h3>Et maintenant&nbsp;?</h3>' +
@@ -986,8 +971,117 @@
         'votre numéro national d\'électeur, nécessaire pour une procuration.</p>' +
         '<button class="btn ghost" id="btn-verif-depuis-bureau">Vérifier mon inscription</button>' +
       '</div>';
+
     var bv = document.getElementById("btn-verif-depuis-bureau");
     if(bv){ bv.addEventListener("click", function(){ aller("verif"); }); }
+  }
+
+  /* ---------- Réinitialisation ---------- */
+  function reinitialiserRecherche(){
+    // Réafficher le formulaire
+    document.getElementById("bloc-recherche-complet").classList.remove("hidden");
+    // Cacher le bouton "Nouvelle recherche"
+    document.getElementById("btn-reinitialiser").classList.add("hidden");
+    
+    // Vider la zone de résultat et d'erreur
+    document.getElementById("zone-resultat").innerHTML = "";
+    document.getElementById("zone-erreur").innerHTML = "";
+    
+    // Réinitialiser le champ
+    document.getElementById("adresse").value = "";
+    effacerErreurChamp(champAdresse);
+    
+    // Nettoyer la carte (marqueurs de recherche)
+    coucheRecherche.clearLayers();
+    carte.setView([47.225, -1.553], 12);
+    
+    // Réinitialiser l'état
+    etat.bureauSelectionne = null;
+    etat.positionDepart = null;
+    
+    // Remettre le texte d'aide géoloc
+    var geoAide = document.getElementById("geo-aide");
+    if(geoAide) {
+      geoAide.textContent = "Votre position reste sur votre appareil : elle sert uniquement à calculer le bureau le plus proche.";
+    }
+
+    // Focus sur le champ adresse
+    document.getElementById("adresse").focus();
+    
+    // Forcer Leaflet à recalculer
+    setTimeout(function(){ carte.invalidateSize(); }, 50);
+  }
+
+  document.getElementById("btn-reinitialiser").addEventListener("click", reinitialiserRecherche);
+
+  /* ---------- Géolocalisation volontaire ---------- */
+  var btnGeo = document.getElementById("btn-geo");
+  var geoAide = document.getElementById("geo-aide");
+
+  function geolocaliser(){
+    if(!btnGeo){ return; }
+    if(!navigator.geolocation){
+      afficherErreurRecherche("La géolocalisation n'est pas disponible sur cet appareil. Entrez votre adresse manuellement.");
+      return;
+    }
+
+    var label = btnGeo.querySelector(".geo-label");
+    var contenuInitial = btnGeo.innerHTML;
+    btnGeo.disabled = true;
+    if(label){
+      label.textContent = "Localisation…";
+    } else {
+      btnGeo.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="geo-label">Localisation…</span>';
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        etat.positionDepart = { lat: pos.coords.latitude, lon: pos.coords.longitude, isGeo: true };
+        btnGeo.disabled = false;
+        btnGeo.innerHTML = contenuInitial;
+        var lab = btnGeo.querySelector(".geo-label");
+        if(lab) lab.textContent = "Utiliser ma position";
+
+        if(geoAide){
+          geoAide.textContent = "Position obtenue (précision " + Math.round(pos.coords.accuracy) + " m). " +
+            "Elle reste sur votre appareil.";
+        }
+
+        chercherBureau(pos.coords.longitude, pos.coords.latitude,
+                       "Votre position", "Nantes", "44000", { depuisGeo: true });
+      },
+      function(err){
+        btnGeo.disabled = false;
+        btnGeo.innerHTML = contenuInitial;
+        var lab = btnGeo.querySelector(".geo-label");
+        if(lab) lab.textContent = "Utiliser ma position";
+
+        var msg;
+        switch(err.code){
+          case err.PERMISSION_DENIED:
+            msg = "Vous avez refusé la géolocalisation. Entrez votre adresse manuellement.";
+            break;
+          case err.POSITION_UNAVAILABLE:
+            msg = "Position indisponible (GPS désactivé ?). Entrez votre adresse manuellement.";
+            break;
+          case err.TIMEOUT:
+            msg = "La localisation a pris trop de temps. Entrez votre adresse manuellement.";
+            break;
+          default:
+            msg = "Impossible de vous localiser. Entrez votre adresse manuellement.";
+        }
+        afficherErreurRecherche(msg);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 8000,
+        maximumAge: 60000
+      }
+    );
+  }
+
+  if(btnGeo){
+    btnGeo.addEventListener("click", geolocaliser);
   }
 
   /* ---------- Address autocomplete ---------- */
@@ -1004,30 +1098,26 @@
     champAdresse.removeAttribute("aria-activedescendant");
     indexActif = -1;
   }
-
   function ouvrirSuggestions(){
     listeSugg.hidden = false;
     champAdresse.setAttribute("aria-expanded","true");
   }
-
   function choisirSuggestion(i){
     var s = suggestionsCourantes[i];
     if(!s){ return; }
     champAdresse.value = s.label;
     fermerSuggestions();
-    chercherBureau(s.lon, s.lat, s.label, s.city);
+    chercherBureau(s.lon, s.lat, s.label, s.city, s.postcode);
   }
-
   function surligner(i){
-    var boutons = listeSugg.querySelectorAll("button");
-    Array.prototype.forEach.call(boutons, function(b, j){
+    var boutonsS = listeSugg.querySelectorAll("button");
+    Array.prototype.forEach.call(boutonsS, function(b, j){
       if(j === i){ b.setAttribute("aria-selected","true"); }
       else { b.removeAttribute("aria-selected"); }
     });
     indexActif = i;
-    if(boutons[i]){ champAdresse.setAttribute("aria-activedescendant", boutons[i].id); }
+    if(boutonsS[i]){ champAdresse.setAttribute("aria-activedescendant", boutonsS[i].id); }
   }
-
   function afficherSuggestions(features){
     suggestionsCourantes = features.map(function(f){
       return {
@@ -1050,7 +1140,9 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.id = "sugg-" + i;
-      var hors = s.city.toLowerCase() !== "nantes";
+      var estNantes = (s.city && s.city.toLowerCase() === "nantes") ||
+                      (!s.city && s.postcode && s.postcode.indexOf("44") === 0);
+      var hors = !estNantes;
       btn.innerHTML =
         '<span class="s-ligne">' + echapper(s.label) + '</span>' +
         '<span class="s-ville' + (hors ? ' hors' : '') + '">' +
@@ -1063,7 +1155,6 @@
     });
     ouvrirSuggestions();
   }
-
   function interrogerAdresse(q){
     var url = "https://api-adresse.data.gouv.fr/search/?limit=6&q=" + encodeURIComponent(q);
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
@@ -1073,14 +1164,12 @@
       ouvrirSuggestions();
     });
   }
-
   champAdresse.addEventListener("input", function(){
     var q = champAdresse.value.trim();
     clearTimeout(minuteur);
     if(q.length < 3){ fermerSuggestions(); return; }
     minuteur = setTimeout(function(){ interrogerAdresse(q); }, 220);
   });
-
   champAdresse.addEventListener("keydown", function(e){
     var n = suggestionsCourantes.length;
     if(e.key === "ArrowDown" && !listeSugg.hidden){
@@ -1096,14 +1185,14 @@
       fermerSuggestions();
     }
   });
-
   document.addEventListener("click", function(e){
     if(!e.target.closest(".autocomplete")){ fermerSuggestions(); }
   });
 
-  /* ---------- Form feedback and focus ---------- */
+  /* ---------- Form feedback ---------- */
   function definirErreurChamp(champ, message){
     var erreur = document.getElementById("erreur-" + champ.id);
+    if(!erreur){ return; }
     champ.setAttribute("aria-invalid", "true");
     var descriptions = (champ.getAttribute("aria-describedby") || "").split(" ")
       .filter(function(id){ return id && id !== erreur.id; });
@@ -1112,9 +1201,9 @@
     erreur.textContent = message;
     erreur.hidden = false;
   }
-
   function effacerErreurChamp(champ){
     var erreur = document.getElementById("erreur-" + champ.id);
+    if(!erreur){ return; }
     champ.removeAttribute("aria-invalid");
     var descriptions = (champ.getAttribute("aria-describedby") || "").split(" ")
       .filter(function(id){ return id && id !== erreur.id; });
@@ -1123,24 +1212,36 @@
     erreur.textContent = "";
     erreur.hidden = true;
   }
-
   function afficherErreurRecherche(message){
-    var zone = document.getElementById("zone-resultat");
     definirErreurChamp(champAdresse, message);
-    zone.setAttribute("role", "alert");
-    zone.innerHTML = '<div class="resultat attention"><strong>Adresse à vérifier</strong>' +
-      echapper(message) + '</div>';
+    var ze = document.getElementById("zone-erreur");
+    if(ze){
+      ze.setAttribute("role", "alert");
+      ze.innerHTML = '<div class="resultat attention"><strong>Adresse à vérifier</strong>' +
+        echapper(message) + '</div>';
+    }
+    var zr = document.getElementById("zone-resultat");
+    if(zr && !etat.bureauSelectionne){ zr.innerHTML = ""; }
     champAdresse.focus();
   }
 
   /* ---------- Nearest polling station ---------- */
-  function chercherBureau(lon, lat, label, ville){
-    var zone = document.getElementById("zone-resultat");
-    if((ville || "").toLowerCase() !== "nantes"){
+  function chercherBureau(lon, lat, label, ville, postcode, options){
+    options = options || {};
+    var estNantes = options.depuisGeo ||
+                    (ville && ville.toLowerCase() === "nantes") ||
+                    (!ville && postcode && postcode.indexOf("44") === 0);
+    if(!estNantes){
       afficherErreurRecherche('Cette adresse est à ' + (ville || "une autre commune") +
         '. Cette maquette ne couvre que Nantes.');
       return;
     }
+
+    // Enregistrer l'adresse d'origine pour l'itinéraire
+    if (!options.depuisGeo) {
+      etat.positionDepart = { lat: lat, lon: lon, isGeo: false, adresse: label };
+    }
+
     var meilleur = null, dmin = Infinity;
     bureaux.forEach(function(b){
       if(typeof b.lat !== "number"){ return; }
@@ -1148,29 +1249,69 @@
       var dist = dx*dx + dy*dy;
       if(dist < dmin){ dmin = dist; meilleur = b; }
     });
-    if(meilleur){
-      carte.setView([meilleur.lat, meilleur.lon], 15);
-      afficherBureau(meilleur);
-      zone.insertAdjacentHTML("afterbegin",
-        '<p class="meta">Adresse trouvée : ' + echapper(label) + '</p>');
-      zone.setAttribute("role", "status");
-      zone.focus({preventScroll:true});
-      zone.scrollIntoView({behavior:"smooth", block:"nearest"});
+    if(!meilleur){ return; }
+
+    coucheRecherche.clearLayers();
+    carte.setView([meilleur.lat, meilleur.lon], 15);
+    afficherBureau(meilleur);
+
+    var z = document.getElementById("zone-resultat");
+    z.insertAdjacentHTML("afterbegin",
+      '<p class="meta">' +
+        (options.depuisGeo ? '📍 ' : '') +
+        'Adresse trouvée : ' + echapper(label) + '</p>');
+    z.setAttribute("role", "status");
+    z.focus({preventScroll:true});
+    z.scrollIntoView({behavior:"smooth", block:"nearest"});
+
+    var couleurDepart = options.depuisGeo ? "#059669" : "#ef4444";
+    var labelDepart = options.depuisGeo ? "Votre position" : "Adresse : " + echapper(label);
+    L.circleMarker([lat, lon], {
+      radius: 7, color: "#fff", weight: 2,
+      fillColor: couleurDepart, fillOpacity: 1
+    }).addTo(coucheRecherche).bindPopup(labelDepart);
+
+    var bureauLat = meilleur.lat, bureauLon = meilleur.lon;
+    function tracer(latB, lonB){
+      var bureauMarker = L.marker([latB, lonB]).addTo(coucheRecherche);
+      var adrPopup = "Bureau " + echapper(meilleur.n);
+      if (meilleur.adr) { adrPopup += " — " + echapper(meilleur.adr); }
+      bureauMarker.bindPopup(adrPopup);
+      L.polyline([[lat, lon], [latB, lonB]], {
+        color: couleurDepart, weight: 3, dashArray: "6 4", opacity: .8
+      }).addTo(coucheRecherche);
+      carte.fitBounds([[lat, lon], [latB, lonB]], { padding: [40, 40], maxZoom: 16 });
+    }
+    if (meilleur.adr && meilleur.adr.trim()) {
+      fetch("https://nominatim.openstreetmap.org/search?format=json&q=" +
+            encodeURIComponent(meilleur.adr + ", Nantes"))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.length > 0){
+            tracer(parseFloat(d[0].lat), parseFloat(d[0].lon));
+          } else {
+            tracer(bureauLat, bureauLon);
+          }
+        })
+        .catch(function(){ tracer(bureauLat, bureauLon); });
+    } else {
+      tracer(bureauLat, bureauLon);
     }
   }
-
   champAdresse.addEventListener("input", function(){ effacerErreurChamp(champAdresse); });
 
   document.getElementById("btn-chercher").addEventListener("click", function(){
     var q = champAdresse.value.trim();
-    var zone = document.getElementById("zone-resultat");
+    var z = document.getElementById("zone-resultat");
+    var ze = document.getElementById("zone-erreur");
+    if(ze) ze.innerHTML = "";
     effacerErreurChamp(champAdresse);
     if(!q){
       afficherErreurRecherche('Entrez une adresse, par exemple : 12 rue de la Bottière, 44100 Nantes.');
       return;
     }
-    zone.setAttribute("role", "status");
-    zone.innerHTML = '<div class="resultat"><strong>Recherche…</strong>Un instant.</div>';
+    z.setAttribute("role", "status");
+    z.innerHTML = '<div class="resultat"><strong>Recherche…</strong>Un instant.</div>';
     var url = "https://api-adresse.data.gouv.fr/search/?limit=1&q=" + encodeURIComponent(q);
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(!d.features || !d.features.length){
@@ -1179,7 +1320,7 @@
       }
       var f = d.features[0];
       chercherBureau(f.geometry.coordinates[0], f.geometry.coordinates[1],
-                     f.properties.label, f.properties.city);
+                     f.properties.label, f.properties.city, f.properties.postcode);
     }).catch(function(){
       afficherErreurRecherche('Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste ci-dessous.');
     });
@@ -1188,7 +1329,7 @@
   /* ---------- Registration file generation ---------- */
   var champsInscription = ["i-nom", "i-naissance", "i-adresse", "i-commune"].map(function(id){
     return document.getElementById(id);
-  });
+  }).filter(Boolean);
   champsInscription.forEach(function(champ){
     champ.addEventListener("input", function(){ effacerErreurChamp(champ); });
   });
@@ -1214,9 +1355,9 @@
   }
 
   function afficherErreurDossier(champ){
-    var zone = document.getElementById("zone-dossier");
-    zone.setAttribute("role", "alert");
-    zone.innerHTML = '<div class="resultat attention"><strong>Dossier non généré</strong>' +
+    var z = document.getElementById("zone-dossier");
+    z.setAttribute("role", "alert");
+    z.innerHTML = '<div class="resultat attention"><strong>Dossier non généré</strong>' +
       'Corrigez les champs indiqués, puis cliquez de nouveau sur « Générer mon dossier ».</div>';
     champ.focus();
   }
@@ -1226,7 +1367,7 @@
     var naiss = document.getElementById("i-naissance").value.trim();
     var adr = document.getElementById("i-adresse").value.trim();
     var com = document.getElementById("i-commune").value.trim();
-    var zone = document.getElementById("zone-dossier");
+    var z = document.getElementById("zone-dossier");
     var premiErreur = null;
     var date = dateNaissanceValide(naiss);
 
@@ -1254,12 +1395,12 @@
       if(!premiErreur){ premiErreur = document.getElementById("i-commune"); }
     }
     if(premiErreur){
-      afficherErreurDossier(premiErreur, "Corrigez les champs indiqués avant de générer le dossier.");
+      afficherErreurDossier(premiErreur);
       return;
     }
 
-    zone.setAttribute("role", "status");
-    zone.innerHTML =
+    z.setAttribute("role", "status");
+    z.innerHTML =
       '<div class="resultat ok"><strong>Votre dossier est prêt</strong>' +
       'Il n\'est pas envoyé : il reste sur votre écran. Imprimez-le, ou recopiez-le ' +
       'sur la demande en ligne.</div>' +
@@ -1271,7 +1412,7 @@
         '<strong>Commune :</strong> ' + echapper(com) + '</p>' +
         '<p class="aide">Ces informations ne sont pas enregistrées. Fermez la page, ' +
         'elles disparaissent.</p>' +
-        '<button class="btn ghost" onclick="window.print()">Imprimer ce récapitulatif</button>' +
+        '<button class="btn ghost" id="btn-imprimer">Imprimer ce récapitulatif</button>' +
       '</div>' +
       '<div class="card">' +
         '<h3>À joindre</h3>' +
@@ -1280,8 +1421,10 @@
         '<p class="aide">Dépôt en mairie jusqu\'au 12 mars 2027, ou 8 avril 2027 ' +
         'dans les cas particuliers.</p>' +
       '</div>';
-    zone.focus({preventScroll:true});
-    zone.scrollIntoView({behavior:"smooth", block:"nearest"});
+    var btnImp = document.getElementById("btn-imprimer");
+    if(btnImp){ btnImp.addEventListener("click", function(){ window.print(); }); }
+    z.focus({preventScroll:true});
+    z.scrollIntoView({behavior:"smooth", block:"nearest"});
   });
 
   /* ---------- Collective creation ---------- */
@@ -1291,20 +1434,20 @@
     var adr = document.getElementById("c-adresse").value.trim();
     var contact = document.getElementById("c-contact").value.trim();
     var consent = document.getElementById("c-consent").checked;
-    var zone = document.getElementById("zone-collectif");
+    var z = document.getElementById("zone-collectif");
 
     if(!nom || !quartier || !adr || !contact){
-      zone.innerHTML = '<div class="resultat attention"><strong>Il manque des informations</strong>' +
+      z.innerHTML = '<div class="resultat attention"><strong>Il manque des informations</strong>' +
         'Nom, quartier, adresse et contact sont nécessaires.</div>';
       return;
     }
     if(!consent){
-      zone.innerHTML = '<div class="resultat attention"><strong>Le consentement est requis</strong>' +
+      z.innerHTML = '<div class="resultat attention"><strong>Le consentement est requis</strong>' +
         'Sans votre accord explicite, le contact ne peut pas être conservé. ' +
         'Cochez la case pour continuer.</div>';
       return;
     }
-    zone.innerHTML =
+    z.innerHTML =
       '<div class="resultat ok"><strong>Collectif « ' + echapper(nom) + ' » créé</strong>' +
       'Quartier : ' + echapper(quartier) + '. Statut : actif.' +
       '<div class="meta">Dans la vraie plateforme, le collectif passerait « inactif » ' +
@@ -1318,33 +1461,35 @@
       '</div>';
   });
 
-  function echapper(s){
-    return String(s).replace(/[&<>"']/g, function(c){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-    });
+  var btnVersIns = document.getElementById("btn-vers-inscription");
+  if(btnVersIns){
+    btnVersIns.addEventListener("click", function(){ aller("inscription"); });
   }
 
-  document.getElementById("btn-vers-inscription").addEventListener("click", function(){
-    aller("inscription");
-  });
-
   /* ---------- Hero tiles ---------- */
-  document.getElementById("tuile-bureau").addEventListener("click", function(){
-    var volets = document.getElementById("volets-bureau");
-    var wasHidden = volets.hidden;
-    if(wasHidden){
-      volets.hidden = false;
-      this.setAttribute("aria-expanded", "true");
-      carte.invalidateSize();
-    }
-    var champ = document.getElementById("adresse");
-    champ.scrollIntoView({behavior:"smooth", block:"center"});
-    champ.focus({preventScroll:true});
-  });
-
-  document.getElementById("tuile-verif").addEventListener("click", function(){
-    aller("verif");
-  });
+  var tuileBureau = document.getElementById("tuile-bureau");
+  if(tuileBureau){
+    tuileBureau.addEventListener("click", function(){
+      var volets = document.getElementById("volets-bureau");
+      var wasHidden = volets.hidden;
+      if(wasHidden){
+        volets.hidden = false;
+        this.setAttribute("aria-expanded", "true");
+        setTimeout(function(){ carte.invalidateSize(); }, 50);
+      }
+      
+      // Réinitialiser l'état de recherche si on reclique sur la tuile
+      reinitialiserRecherche();
+      
+      var champ = document.getElementById("adresse");
+      champ.scrollIntoView({behavior:"smooth", block:"center"});
+      champ.focus({preventScroll:true});
+    });
+  }
+  var tuileVerif = document.getElementById("tuile-verif");
+  if(tuileVerif){
+    tuileVerif.addEventListener("click", function(){ aller("verif"); });
+  }
 
 })();
 </script>
