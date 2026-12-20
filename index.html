@@ -755,15 +755,15 @@
 (function(){
   "use strict";
 
-  /* ---------- Utilitaire ---------- */
-  function echapper(s){
+  /* ---------- Utilities ---------- */
+  function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
 
-  /* ---------- Helpers géo ---------- */
-  function distanceMetres(lat1, lon1, lat2, lon2){
+  /* ---------- Geo helpers ---------- */
+  function distanceMeters(lat1, lon1, lat2, lon2){
     var R = 6371000;
     var dLat = (lat2 - lat1) * Math.PI / 180;
     var dLon = (lon2 - lon1) * Math.PI / 180;
@@ -773,14 +773,14 @@
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
-  function formaterDistance(m){
+  function formatDistance(m){
     if(m < 50) return "à moins de 50 m";
     if(m < 1000) return "à " + Math.round(m / 10) * 10 + " m";
     if(m < 10000) return "à " + (m / 1000).toFixed(1).replace(".", ",") + " km";
     return "à " + Math.round(m / 1000) + " km";
   }
 
-  function lienItineraire(adresseB, latB, lonB){
+  function directionsLink(adresseB, latB, lonB){
     var destination = "";
     if (adresseB && adresseB.trim()) {
       destination = encodeURIComponent(adresseB + ", Nantes");
@@ -789,11 +789,11 @@
     }
 
     var origin = "";
-    if(etat.positionDepart){
-      if (etat.positionDepart.isGeo) {
-         origin = "&origin=" + etat.positionDepart.lat + "," + etat.positionDepart.lon;
+    if(state.startPoint){
+      if (state.startPoint.isGeo) {
+         origin = "&origin=" + state.startPoint.lat + "," + state.startPoint.lon;
       } else {
-         origin = "&origin=" + encodeURIComponent(etat.positionDepart.adresse);
+         origin = "&origin=" + encodeURIComponent(state.startPoint.address);
       }
     }
 
@@ -801,47 +801,47 @@
            "&destination=" + destination + "&travelmode=walking";
   }
 
-  var etat = {
-    positionDepart: null, // {lat, lon, isGeo, adresse}
-    bureauSelectionne: null
+  var state = {
+    startPoint: null, // {lat, lon, isGeo, adresse}
+    selectedStation: null
   };
 
   /* ---------- Navigation ---------- */
-  var boutons = document.querySelectorAll("nav.tabs button");
-  function aller(nom){
+  var tabButtons = document.querySelectorAll("nav.tabs button");
+  function showScreen(nom){
     document.querySelectorAll(".ecran").forEach(function(e){ e.classList.remove("actif"); });
     var cible = document.getElementById("ecran-" + nom);
     if(cible){ cible.classList.add("actif"); }
-    boutons.forEach(function(b){
+    tabButtons.forEach(function(b){
       if(b.dataset.ecran === nom){ b.setAttribute("aria-current","page"); }
       else { b.removeAttribute("aria-current"); }
     });
     if(nom === "accueil"){
       var volets = document.getElementById("volets-bureau");
       if(volets) { volets.hidden = false; }
-      setTimeout(function(){ carte.invalidateSize(); }, 50);
+      setTimeout(function(){ map.invalidateSize(); }, 50);
     }
     window.scrollTo({top:0, behavior:"auto"});
   }
-  boutons.forEach(function(b){
-    b.addEventListener("click", function(){ aller(b.dataset.ecran); });
+  tabButtons.forEach(function(b){
+    b.addEventListener("click", function(){ showScreen(b.dataset.ecran); });
   });
 
   /* ---------- Map ---------- */
-  var carte = L.map("carte", { scrollWheelZoom:false, zoomControl:true }).setView([47.225, -1.553], 12);
+  var map = L.map("carte", { scrollWheelZoom:false, zoomControl:true }).setView([47.225, -1.553], 12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: "© OpenStreetMap"
-  }).addTo(carte);
-  var couche = L.layerGroup().addTo(carte);
-  var coucheRecherche = L.layerGroup().addTo(carte);
+  }).addTo(map);
+  var stationsLayer = L.layerGroup().addTo(map);
+  var searchLayer = L.layerGroup().addTo(map);
 
   /* ---------- Data ---------- */
   var API = "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/" +
             "244400404_decoupage-geographique-bureaux-vote-nantes-2015-2018/records" +
             "?limit=100&select=numero,lieu_nom,lieu_site,lieu_adresse,geo_point_2d";
 
-  var REPLI = [
+  var FALLBACK_STATIONS = [
     {n:111,nom:"Molière",site:"Ecole Maternelle",adr:"2 Rue du Cheval Blanc",lat:47.216588,lon:-1.549899},
     {n:122,nom:"Stalingrad",site:"Groupe Scolaire",adr:"",lat:47.2265,lon:-1.5402},
     {n:211,nom:"Henri Bergson",site:"Ecole Maternelle",adr:"",lat:47.2385,lon:-1.5301},
@@ -856,9 +856,9 @@
     {n:765,nom:"Louis Pergaud",site:"Ecole Maternelle",adr:"",lat:47.2455,lon:-1.5502}
   ];
 
-  var bureaux = [];
+  var stations = [];
 
-  function normaliser(r){
+  function normalizeStation(r){
     var g = r.geo_point_2d || {};
     return {
       n: r.numero,
@@ -870,9 +870,9 @@
     };
   }
 
-  function dessiner(){
-    couche.clearLayers();
-    bureaux.forEach(function(b){
+  function drawStations(){
+    stationsLayer.clearLayers();
+    stations.forEach(function(b){
       if(typeof b.lat !== "number" || typeof b.lon !== "number"){ return; }
       var m = L.circleMarker([b.lat, b.lon], {
         radius: 5, color:"#ffffff", weight:1.5,
@@ -880,25 +880,25 @@
       });
       m.bindPopup("<strong>Bureau " + b.n + "</strong><br>" + b.site + " « " + b.nom + " »" +
                   (b.adr ? "<br>" + b.adr : ""));
-      m.on("click", function(){ afficherBureau(b); });
-      m.addTo(couche);
+      m.on("click", function(){ renderStation(b); });
+      m.addTo(stationsLayer);
     });
   }
 
-  function charger(){
+  function loadStations(){
     var urls = [API, API + "&offset=100"];
     Promise.all(urls.map(function(u){
       return fetch(u).then(function(r){ return r.json(); }).then(function(d){ return d.results || []; });
     })).then(function(deux){
-      var tous = deux[0].concat(deux[1]).map(normaliser)
+      var tous = deux[0].concat(deux[1]).map(normalizeStation)
         .filter(function(b){ return typeof b.lat === "number"; });
       if(tous.length === 0){ throw new Error("vide"); }
       tous.sort(function(a,b){ return a.n - b.n; });
-      bureaux = tous;
-      dessiner();
+      stations = tous;
+      drawStations();
     }).catch(function(){
-      bureaux = REPLI.slice();
-      dessiner();
+      stations = FALLBACK_STATIONS.slice();
+      drawStations();
       var z = document.getElementById("zone-resultat");
       if(z){
         z.innerHTML = '<div class="resultat attention"><strong>Données en ligne indisponibles</strong>' +
@@ -907,42 +907,42 @@
       }
     });
   }
-  charger();
+  loadStations();
 
   /* ---------- Display one polling station ---------- */
-  function afficherBureau(b){
-    etat.bureauSelectionne = b;
+  function renderStation(b){
+    state.selectedStation = b;
     var zoneRes = document.getElementById("zone-resultat");
     
-    // Masquer le formulaire
+    // Hide the search form
     document.getElementById("bloc-recherche-complet").classList.add("hidden");
-    // Afficher le bouton "Nouvelle recherche"
+    // Show the "New search" button
     document.getElementById("btn-reinitialiser").classList.remove("hidden");
     
-    // Recalculer la taille de la carte
-    setTimeout(function(){ carte.invalidateSize(); }, 50);
+    // Recompute the map size
+    setTimeout(function(){ map.invalidateSize(); }, 50);
 
-    var adrText = b.adr ? echapper(b.adr) + ', Nantes' : 'Nantes';
-    var nomEcole = b.nom ? ' — ' + echapper(b.nom) : '';
-    var siteEcole = b.site ? ' — ' + echapper(b.site) : '';
+    var adrText = b.adr ? escapeHtml(b.adr) + ', Nantes' : 'Nantes';
+    var nomEcole = b.nom ? ' — ' + escapeHtml(b.nom) : '';
+    var siteEcole = b.site ? ' — ' + escapeHtml(b.site) : '';
 
     var blocDistance = "";
-    if(etat.positionDepart && typeof b.lat === "number"){
-      var d = distanceMetres(etat.positionDepart.lat, etat.positionDepart.lon, b.lat, b.lon);
-      // On précise "vol d'oiseau" pour éviter la confusion avec l'itinéraire réel
+    if(state.startPoint && typeof b.lat === "number"){
+      var d = distanceMeters(state.startPoint.lat, state.startPoint.lon, b.lat, b.lon);
+      // Say "as the crow flies" to avoid confusion with the real route
       blocDistance =
         '<span class="distance" title="Distance à vol d\'oiseau">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg>' +
-          formaterDistance(d) + ' (vol d\'oiseau)' +
+          formatDistance(d) + ' (vol d\'oiseau)' +
         '</span>';
     }
 
-    // Utilisation de l'adresse exacte pour l'itinéraire (plus fiable)
+    // Use the exact address for the route (more reliable)
     var blocActions = "";
     if(typeof b.lat === "number" && typeof b.lon === "number"){
       blocActions =
         '<div class="actions-bureau">' +
-          '<a class="btn" href="' + echapper(lienItineraire(b.adr, b.lat, b.lon)) + '" ' +
+          '<a class="btn" href="' + escapeHtml(directionsLink(b.adr, b.lat, b.lon)) + '" ' +
              'target="_blank" rel="noopener noreferrer">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
               '<path d="M9 20l-6-3V5l6 3 6-3 6 3v12l-6-3-6 3z"/>' +
@@ -954,13 +954,13 @@
     }
 
     var blocMarche = "";
-    if(etat.positionDepart && typeof b.lat === "number"){
+    if(state.startPoint && typeof b.lat === "number"){
       blocMarche = '<div class="meta">La distance d\'itinéraire à pied est calculée par Google Maps.</div>';
     }
 
     zoneRes.innerHTML =
       '<div class="resultat ok">' +
-        '<strong>Bureau ' + echapper(b.n) + nomEcole + siteEcole + blocDistance + '</strong>' +
+        '<strong>Bureau ' + escapeHtml(b.n) + nomEcole + siteEcole + blocDistance + '</strong>' +
         adrText +
         blocMarche +
         blocActions +
@@ -973,87 +973,87 @@
       '</div>';
 
     var bv = document.getElementById("btn-verif-depuis-bureau");
-    if(bv){ bv.addEventListener("click", function(){ aller("verif"); }); }
+    if(bv){ bv.addEventListener("click", function(){ showScreen("verif"); }); }
   }
 
-  /* ---------- Réinitialisation ---------- */
-  function reinitialiserRecherche(){
-    // Réafficher le formulaire
+  /* ---------- Reset ---------- */
+  function resetSearch(){
+    // Show the search form again
     document.getElementById("bloc-recherche-complet").classList.remove("hidden");
-    // Cacher le bouton "Nouvelle recherche"
+    // Hide the "New search" button
     document.getElementById("btn-reinitialiser").classList.add("hidden");
     
-    // Vider la zone de résultat et d'erreur
+    // Clear the result and error zones
     document.getElementById("zone-resultat").innerHTML = "";
     document.getElementById("zone-erreur").innerHTML = "";
     
-    // Réinitialiser le champ
+    // Reset the address field
     document.getElementById("adresse").value = "";
-    effacerErreurChamp(champAdresse);
+    clearFieldError(addressInput);
     
-    // Nettoyer la carte (marqueurs de recherche)
-    coucheRecherche.clearLayers();
-    carte.setView([47.225, -1.553], 12);
+    // Clear the map (search markers)
+    searchLayer.clearLayers();
+    map.setView([47.225, -1.553], 12);
     
     // Réinitialiser l'état
-    etat.bureauSelectionne = null;
-    etat.positionDepart = null;
+    state.selectedStation = null;
+    state.startPoint = null;
     
-    // Remettre le texte d'aide géoloc
-    var geoAide = document.getElementById("geo-aide");
-    if(geoAide) {
-      geoAide.textContent = "Votre position reste sur votre appareil : elle sert uniquement à calculer le bureau le plus proche.";
+    // Restore the geolocation help text
+    var geoHelp = document.getElementById("geo-aide");
+    if(geoHelp) {
+      geoHelp.textContent = "Votre position reste sur votre appareil : elle sert uniquement à calculer le bureau le plus proche.";
     }
 
-    // Focus sur le champ adresse
+    // Focus the address field
     document.getElementById("adresse").focus();
     
     // Forcer Leaflet à recalculer
-    setTimeout(function(){ carte.invalidateSize(); }, 50);
+    setTimeout(function(){ map.invalidateSize(); }, 50);
   }
 
-  document.getElementById("btn-reinitialiser").addEventListener("click", reinitialiserRecherche);
+  document.getElementById("btn-reinitialiser").addEventListener("click", resetSearch);
 
-  /* ---------- Géolocalisation volontaire ---------- */
-  var btnGeo = document.getElementById("btn-geo");
-  var geoAide = document.getElementById("geo-aide");
+  /* ---------- Voluntary geolocation ---------- */
+  var geoButton = document.getElementById("btn-geo");
+  var geoHelp = document.getElementById("geo-aide");
 
-  function geolocaliser(){
-    if(!btnGeo){ return; }
+  function locateUser(){
+    if(!geoButton){ return; }
     if(!navigator.geolocation){
-      afficherErreurRecherche("La géolocalisation n'est pas disponible sur cet appareil. Entrez votre adresse manuellement.");
+      showSearchError("La géolocalisation n'est pas disponible sur cet appareil. Entrez votre adresse manuellement.");
       return;
     }
 
-    var label = btnGeo.querySelector(".geo-label");
-    var contenuInitial = btnGeo.innerHTML;
-    btnGeo.disabled = true;
+    var label = geoButton.querySelector(".geo-label");
+    var contenuInitial = geoButton.innerHTML;
+    geoButton.disabled = true;
     if(label){
       label.textContent = "Localisation…";
     } else {
-      btnGeo.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="geo-label">Localisation…</span>';
+      geoButton.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="geo-label">Localisation…</span>';
     }
 
     navigator.geolocation.getCurrentPosition(
       function(pos){
-        etat.positionDepart = { lat: pos.coords.latitude, lon: pos.coords.longitude, isGeo: true };
-        btnGeo.disabled = false;
-        btnGeo.innerHTML = contenuInitial;
-        var lab = btnGeo.querySelector(".geo-label");
+        state.startPoint = { lat: pos.coords.latitude, lon: pos.coords.longitude, isGeo: true };
+        geoButton.disabled = false;
+        geoButton.innerHTML = contenuInitial;
+        var lab = geoButton.querySelector(".geo-label");
         if(lab) lab.textContent = "Utiliser ma position";
 
-        if(geoAide){
-          geoAide.textContent = "Position obtenue (précision " + Math.round(pos.coords.accuracy) + " m). " +
+        if(geoHelp){
+          geoHelp.textContent = "Position obtenue (précision " + Math.round(pos.coords.accuracy) + " m). " +
             "Elle reste sur votre appareil.";
         }
 
-        chercherBureau(pos.coords.longitude, pos.coords.latitude,
+        findStation(pos.coords.longitude, pos.coords.latitude,
                        "Votre position", "Nantes", "44000", { depuisGeo: true });
       },
       function(err){
-        btnGeo.disabled = false;
-        btnGeo.innerHTML = contenuInitial;
-        var lab = btnGeo.querySelector(".geo-label");
+        geoButton.disabled = false;
+        geoButton.innerHTML = contenuInitial;
+        var lab = geoButton.querySelector(".geo-label");
         if(lab) lab.textContent = "Utiliser ma position";
 
         var msg;
@@ -1070,7 +1070,7 @@
           default:
             msg = "Impossible de vous localiser. Entrez votre adresse manuellement.";
         }
-        afficherErreurRecherche(msg);
+        showSearchError(msg);
       },
       {
         enableHighAccuracy: false,
@@ -1080,46 +1080,46 @@
     );
   }
 
-  if(btnGeo){
-    btnGeo.addEventListener("click", geolocaliser);
+  if(geoButton){
+    geoButton.addEventListener("click", locateUser);
   }
 
   /* ---------- Address autocomplete ---------- */
-  var champAdresse = document.getElementById("adresse");
-  var listeSugg = document.getElementById("suggestions");
-  var minuteur = null;
-  var suggestionsCourantes = [];
-  var indexActif = -1;
+  var addressInput = document.getElementById("adresse");
+  var suggestionList = document.getElementById("suggestions");
+  var debounceTimer = null;
+  var currentSuggestions = [];
+  var activeIndex = -1;
 
-  function fermerSuggestions(){
-    listeSugg.hidden = true;
-    listeSugg.innerHTML = "";
-    champAdresse.setAttribute("aria-expanded","false");
-    champAdresse.removeAttribute("aria-activedescendant");
-    indexActif = -1;
+  function closeSuggestions(){
+    suggestionList.hidden = true;
+    suggestionList.innerHTML = "";
+    addressInput.setAttribute("aria-expanded","false");
+    addressInput.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
   }
-  function ouvrirSuggestions(){
-    listeSugg.hidden = false;
-    champAdresse.setAttribute("aria-expanded","true");
+  function openSuggestions(){
+    suggestionList.hidden = false;
+    addressInput.setAttribute("aria-expanded","true");
   }
-  function choisirSuggestion(i){
-    var s = suggestionsCourantes[i];
+  function chooseSuggestion(i){
+    var s = currentSuggestions[i];
     if(!s){ return; }
-    champAdresse.value = s.label;
-    fermerSuggestions();
-    chercherBureau(s.lon, s.lat, s.label, s.city, s.postcode);
+    addressInput.value = s.label;
+    closeSuggestions();
+    findStation(s.lon, s.lat, s.label, s.city, s.postcode);
   }
-  function surligner(i){
-    var boutonsS = listeSugg.querySelectorAll("button");
+  function highlightSuggestion(i){
+    var boutonsS = suggestionList.querySelectorAll("button");
     Array.prototype.forEach.call(boutonsS, function(b, j){
       if(j === i){ b.setAttribute("aria-selected","true"); }
       else { b.removeAttribute("aria-selected"); }
     });
-    indexActif = i;
-    if(boutonsS[i]){ champAdresse.setAttribute("aria-activedescendant", boutonsS[i].id); }
+    activeIndex = i;
+    if(boutonsS[i]){ addressInput.setAttribute("aria-activedescendant", boutonsS[i].id); }
   }
-  function afficherSuggestions(features){
-    suggestionsCourantes = features.map(function(f){
+  function renderSuggestions(features){
+    currentSuggestions = features.map(function(f){
       return {
         label: f.properties.label,
         city: f.properties.city || "",
@@ -1128,13 +1128,13 @@
         lat: f.geometry.coordinates[1]
       };
     });
-    if(!suggestionsCourantes.length){
-      listeSugg.innerHTML = '<li class="s-vide">Aucune adresse trouvée. Ajoutez le code postal.</li>';
-      ouvrirSuggestions();
+    if(!currentSuggestions.length){
+      suggestionList.innerHTML = '<li class="s-vide">Aucune adresse trouvée. Ajoutez le code postal.</li>';
+      openSuggestions();
       return;
     }
-    listeSugg.innerHTML = "";
-    suggestionsCourantes.forEach(function(s, i){
+    suggestionList.innerHTML = "";
+    currentSuggestions.forEach(function(s, i){
       var li = document.createElement("li");
       li.setAttribute("role","option");
       var btn = document.createElement("button");
@@ -1144,53 +1144,53 @@
                       (!s.city && s.postcode && s.postcode.indexOf("44") === 0);
       var hors = !estNantes;
       btn.innerHTML =
-        '<span class="s-ligne">' + echapper(s.label) + '</span>' +
+        '<span class="s-ligne">' + escapeHtml(s.label) + '</span>' +
         '<span class="s-ville' + (hors ? ' hors' : '') + '">' +
-          (hors ? 'Hors périmètre : ' : '') + echapper(s.city || "commune inconnue") +
-          (s.postcode ? ' (' + echapper(s.postcode) + ')' : '') +
+          (hors ? 'Hors périmètre : ' : '') + escapeHtml(s.city || "commune inconnue") +
+          (s.postcode ? ' (' + escapeHtml(s.postcode) + ')' : '') +
         '</span>';
-      btn.addEventListener("click", function(){ choisirSuggestion(i); });
+      btn.addEventListener("click", function(){ chooseSuggestion(i); });
       li.appendChild(btn);
-      listeSugg.appendChild(li);
+      suggestionList.appendChild(li);
     });
-    ouvrirSuggestions();
+    openSuggestions();
   }
-  function interrogerAdresse(q){
+  function queryAddress(q){
     var url = "https://api-adresse.data.gouv.fr/search/?limit=6&q=" + encodeURIComponent(q);
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
-      afficherSuggestions(d.features || []);
+      renderSuggestions(d.features || []);
     }).catch(function(){
-      listeSugg.innerHTML = '<li class="s-vide">Service d\'adresses indisponible.</li>';
-      ouvrirSuggestions();
+      suggestionList.innerHTML = '<li class="s-vide">Service d\'adresses indisponible.</li>';
+      openSuggestions();
     });
   }
-  champAdresse.addEventListener("input", function(){
-    var q = champAdresse.value.trim();
-    clearTimeout(minuteur);
-    if(q.length < 3){ fermerSuggestions(); return; }
-    minuteur = setTimeout(function(){ interrogerAdresse(q); }, 220);
+  addressInput.addEventListener("input", function(){
+    var q = addressInput.value.trim();
+    clearTimeout(debounceTimer);
+    if(q.length < 3){ closeSuggestions(); return; }
+    debounceTimer = setTimeout(function(){ queryAddress(q); }, 220);
   });
-  champAdresse.addEventListener("keydown", function(e){
-    var n = suggestionsCourantes.length;
-    if(e.key === "ArrowDown" && !listeSugg.hidden){
-      e.preventDefault(); surligner(Math.min(indexActif + 1, n - 1));
-    } else if(e.key === "ArrowUp" && !listeSugg.hidden){
-      e.preventDefault(); surligner(Math.max(indexActif - 1, 0));
+  addressInput.addEventListener("keydown", function(e){
+    var n = currentSuggestions.length;
+    if(e.key === "ArrowDown" && !suggestionList.hidden){
+      e.preventDefault(); highlightSuggestion(Math.min(activeIndex + 1, n - 1));
+    } else if(e.key === "ArrowUp" && !suggestionList.hidden){
+      e.preventDefault(); highlightSuggestion(Math.max(activeIndex - 1, 0));
     } else if(e.key === "Enter"){
       e.preventDefault();
-      if(!listeSugg.hidden && indexActif >= 0){ choisirSuggestion(indexActif); }
-      else if(!listeSugg.hidden && n === 1){ choisirSuggestion(0); }
+      if(!suggestionList.hidden && activeIndex >= 0){ chooseSuggestion(activeIndex); }
+      else if(!suggestionList.hidden && n === 1){ chooseSuggestion(0); }
       else { document.getElementById("btn-chercher").click(); }
     } else if(e.key === "Escape"){
-      fermerSuggestions();
+      closeSuggestions();
     }
   });
   document.addEventListener("click", function(e){
-    if(!e.target.closest(".autocomplete")){ fermerSuggestions(); }
+    if(!e.target.closest(".autocomplete")){ closeSuggestions(); }
   });
 
   /* ---------- Form feedback ---------- */
-  function definirErreurChamp(champ, message){
+  function setFieldError(champ, message){
     var erreur = document.getElementById("erreur-" + champ.id);
     if(!erreur){ return; }
     champ.setAttribute("aria-invalid", "true");
@@ -1201,7 +1201,7 @@
     erreur.textContent = message;
     erreur.hidden = false;
   }
-  function effacerErreurChamp(champ){
+  function clearFieldError(champ){
     var erreur = document.getElementById("erreur-" + champ.id);
     if(!erreur){ return; }
     champ.removeAttribute("aria-invalid");
@@ -1212,38 +1212,38 @@
     erreur.textContent = "";
     erreur.hidden = true;
   }
-  function afficherErreurRecherche(message){
-    definirErreurChamp(champAdresse, message);
+  function showSearchError(message){
+    setFieldError(addressInput, message);
     var ze = document.getElementById("zone-erreur");
     if(ze){
       ze.setAttribute("role", "alert");
       ze.innerHTML = '<div class="resultat attention"><strong>Adresse à vérifier</strong>' +
-        echapper(message) + '</div>';
+        escapeHtml(message) + '</div>';
     }
     var zr = document.getElementById("zone-resultat");
-    if(zr && !etat.bureauSelectionne){ zr.innerHTML = ""; }
-    champAdresse.focus();
+    if(zr && !state.selectedStation){ zr.innerHTML = ""; }
+    addressInput.focus();
   }
 
   /* ---------- Nearest polling station ---------- */
-  function chercherBureau(lon, lat, label, ville, postcode, options){
+  function findStation(lon, lat, label, ville, postcode, options){
     options = options || {};
     var estNantes = options.depuisGeo ||
                     (ville && ville.toLowerCase() === "nantes") ||
                     (!ville && postcode && postcode.indexOf("44") === 0);
     if(!estNantes){
-      afficherErreurRecherche('Cette adresse est à ' + (ville || "une autre commune") +
+      showSearchError('Cette adresse est à ' + (ville || "une autre commune") +
         '. Cette maquette ne couvre que Nantes.');
       return;
     }
 
-    // Enregistrer l'adresse d'origine pour l'itinéraire
+    // Store the starting address for the route
     if (!options.depuisGeo) {
-      etat.positionDepart = { lat: lat, lon: lon, isGeo: false, adresse: label };
+      state.startPoint = { lat: lat, lon: lon, isGeo: false, address: label };
     }
 
     var meilleur = null, dmin = Infinity;
-    bureaux.forEach(function(b){
+    stations.forEach(function(b){
       if(typeof b.lat !== "number"){ return; }
       var dx = (b.lon - lon) * Math.cos(lat * Math.PI/180), dy = b.lat - lat;
       var dist = dx*dx + dy*dy;
@@ -1251,36 +1251,36 @@
     });
     if(!meilleur){ return; }
 
-    coucheRecherche.clearLayers();
-    carte.setView([meilleur.lat, meilleur.lon], 15);
-    afficherBureau(meilleur);
+    searchLayer.clearLayers();
+    map.setView([meilleur.lat, meilleur.lon], 15);
+    renderStation(meilleur);
 
     var z = document.getElementById("zone-resultat");
     z.insertAdjacentHTML("afterbegin",
       '<p class="meta">' +
         (options.depuisGeo ? '📍 ' : '') +
-        'Adresse trouvée : ' + echapper(label) + '</p>');
+        'Adresse trouvée : ' + escapeHtml(label) + '</p>');
     z.setAttribute("role", "status");
     z.focus({preventScroll:true});
     z.scrollIntoView({behavior:"smooth", block:"nearest"});
 
     var couleurDepart = options.depuisGeo ? "#059669" : "#ef4444";
-    var labelDepart = options.depuisGeo ? "Votre position" : "Adresse : " + echapper(label);
+    var labelDepart = options.depuisGeo ? "Votre position" : "Adresse : " + escapeHtml(label);
     L.circleMarker([lat, lon], {
       radius: 7, color: "#fff", weight: 2,
       fillColor: couleurDepart, fillOpacity: 1
-    }).addTo(coucheRecherche).bindPopup(labelDepart);
+    }).addTo(searchLayer).bindPopup(labelDepart);
 
     var bureauLat = meilleur.lat, bureauLon = meilleur.lon;
     function tracer(latB, lonB){
-      var bureauMarker = L.marker([latB, lonB]).addTo(coucheRecherche);
-      var adrPopup = "Bureau " + echapper(meilleur.n);
-      if (meilleur.adr) { adrPopup += " — " + echapper(meilleur.adr); }
+      var bureauMarker = L.marker([latB, lonB]).addTo(searchLayer);
+      var adrPopup = "Bureau " + escapeHtml(meilleur.n);
+      if (meilleur.adr) { adrPopup += " — " + escapeHtml(meilleur.adr); }
       bureauMarker.bindPopup(adrPopup);
       L.polyline([[lat, lon], [latB, lonB]], {
         color: couleurDepart, weight: 3, dashArray: "6 4", opacity: .8
-      }).addTo(coucheRecherche);
-      carte.fitBounds([[lat, lon], [latB, lonB]], { padding: [40, 40], maxZoom: 16 });
+      }).addTo(searchLayer);
+      map.fitBounds([[lat, lon], [latB, lonB]], { padding: [40, 40], maxZoom: 16 });
     }
     if (meilleur.adr && meilleur.adr.trim()) {
       fetch("https://nominatim.openstreetmap.org/search?format=json&q=" +
@@ -1298,16 +1298,16 @@
       tracer(bureauLat, bureauLon);
     }
   }
-  champAdresse.addEventListener("input", function(){ effacerErreurChamp(champAdresse); });
+  addressInput.addEventListener("input", function(){ clearFieldError(addressInput); });
 
   document.getElementById("btn-chercher").addEventListener("click", function(){
-    var q = champAdresse.value.trim();
+    var q = addressInput.value.trim();
     var z = document.getElementById("zone-resultat");
     var ze = document.getElementById("zone-erreur");
     if(ze) ze.innerHTML = "";
-    effacerErreurChamp(champAdresse);
+    clearFieldError(addressInput);
     if(!q){
-      afficherErreurRecherche('Entrez une adresse, par exemple : 12 rue de la Bottière, 44100 Nantes.');
+      showSearchError('Entrez une adresse, par exemple : 12 rue de la Bottière, 44100 Nantes.');
       return;
     }
     z.setAttribute("role", "status");
@@ -1315,26 +1315,26 @@
     var url = "https://api-adresse.data.gouv.fr/search/?limit=1&q=" + encodeURIComponent(q);
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(!d.features || !d.features.length){
-        afficherErreurRecherche('Adresse introuvable. Ajoutez le code postal, ou choisissez dans la liste ci-dessous.');
+        showSearchError('Adresse introuvable. Ajoutez le code postal, ou choisissez dans la liste ci-dessous.');
         return;
       }
       var f = d.features[0];
-      chercherBureau(f.geometry.coordinates[0], f.geometry.coordinates[1],
+      findStation(f.geometry.coordinates[0], f.geometry.coordinates[1],
                      f.properties.label, f.properties.city, f.properties.postcode);
     }).catch(function(){
-      afficherErreurRecherche('Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste ci-dessous.');
+      showSearchError('Le service d\'adresses ne répond pas. Choisissez votre bureau dans la liste ci-dessous.');
     });
   });
 
   /* ---------- Registration file generation ---------- */
-  var champsInscription = ["i-nom", "i-naissance", "i-adresse", "i-commune"].map(function(id){
+  var registrationFields = ["i-nom", "i-naissance", "i-adresse", "i-commune"].map(function(id){
     return document.getElementById(id);
   }).filter(Boolean);
-  champsInscription.forEach(function(champ){
-    champ.addEventListener("input", function(){ effacerErreurChamp(champ); });
+  registrationFields.forEach(function(champ){
+    champ.addEventListener("input", function(){ clearFieldError(champ); });
   });
 
-  function dateNaissanceValide(valeur){
+  function validateBirthDate(valeur){
     var morceaux = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valeur);
     if(!morceaux){ return {valide:false, message:"Utilisez le format JJ/MM/AAAA, par exemple 14/05/1980."}; }
     var jour = parseInt(morceaux[1], 10);
@@ -1354,7 +1354,7 @@
     return {valide:true};
   }
 
-  function afficherErreurDossier(champ){
+  function showFileError(champ){
     var z = document.getElementById("zone-dossier");
     z.setAttribute("role", "alert");
     z.innerHTML = '<div class="resultat attention"><strong>Dossier non généré</strong>' +
@@ -1369,33 +1369,33 @@
     var com = document.getElementById("i-commune").value.trim();
     var z = document.getElementById("zone-dossier");
     var premiErreur = null;
-    var date = dateNaissanceValide(naiss);
+    var date = validateBirthDate(naiss);
 
-    champsInscription.forEach(effacerErreurChamp);
+    registrationFields.forEach(clearFieldError);
     if(!nom){
-      definirErreurChamp(document.getElementById("i-nom"), "Indiquez votre nom et votre prénom.");
+      setFieldError(document.getElementById("i-nom"), "Indiquez votre nom et votre prénom.");
       premiErreur = document.getElementById("i-nom");
     }
     if(!naiss){
-      definirErreurChamp(document.getElementById("i-naissance"), "Indiquez votre date de naissance au format JJ/MM/AAAA.");
+      setFieldError(document.getElementById("i-naissance"), "Indiquez votre date de naissance au format JJ/MM/AAAA.");
       if(!premiErreur){ premiErreur = document.getElementById("i-naissance"); }
     } else if(!date.valide){
-      definirErreurChamp(document.getElementById("i-naissance"), date.message);
+      setFieldError(document.getElementById("i-naissance"), date.message);
       if(!premiErreur){ premiErreur = document.getElementById("i-naissance"); }
     }
     if(!adr){
-      definirErreurChamp(document.getElementById("i-adresse"), "Indiquez votre adresse actuelle.");
+      setFieldError(document.getElementById("i-adresse"), "Indiquez votre adresse actuelle.");
       if(!premiErreur){ premiErreur = document.getElementById("i-adresse"); }
     }
     if(!com){
-      definirErreurChamp(document.getElementById("i-commune"), "Indiquez votre commune.");
+      setFieldError(document.getElementById("i-commune"), "Indiquez votre commune.");
       if(!premiErreur){ premiErreur = document.getElementById("i-commune"); }
     } else if(com.toLowerCase() !== "nantes"){
-      definirErreurChamp(document.getElementById("i-commune"), "Cette maquette concerne uniquement Nantes. Vérifiez la commune ou utilisez le service officiel de votre commune.");
+      setFieldError(document.getElementById("i-commune"), "Cette maquette concerne uniquement Nantes. Vérifiez la commune ou utilisez le service officiel de votre commune.");
       if(!premiErreur){ premiErreur = document.getElementById("i-commune"); }
     }
     if(premiErreur){
-      afficherErreurDossier(premiErreur);
+      showFileError(premiErreur);
       return;
     }
 
@@ -1406,10 +1406,10 @@
       'sur la demande en ligne.</div>' +
       '<div class="card">' +
         '<h3>Récapitulatif</h3>' +
-        '<p><strong>Nom et prénom :</strong> ' + echapper(nom) + '<br>' +
-        '<strong>Date de naissance :</strong> ' + echapper(naiss) + '<br>' +
-        '<strong>Adresse :</strong> ' + echapper(adr) + '<br>' +
-        '<strong>Commune :</strong> ' + echapper(com) + '</p>' +
+        '<p><strong>Nom et prénom :</strong> ' + escapeHtml(nom) + '<br>' +
+        '<strong>Date de naissance :</strong> ' + escapeHtml(naiss) + '<br>' +
+        '<strong>Adresse :</strong> ' + escapeHtml(adr) + '<br>' +
+        '<strong>Commune :</strong> ' + escapeHtml(com) + '</p>' +
         '<p class="aide">Ces informations ne sont pas enregistrées. Fermez la page, ' +
         'elles disparaissent.</p>' +
         '<button class="btn ghost" id="btn-imprimer">Imprimer ce récapitulatif</button>' +
@@ -1448,8 +1448,8 @@
       return;
     }
     z.innerHTML =
-      '<div class="resultat ok"><strong>Collectif « ' + echapper(nom) + ' » créé</strong>' +
-      'Quartier : ' + echapper(quartier) + '. Statut : actif.' +
+      '<div class="resultat ok"><strong>Collectif « ' + escapeHtml(nom) + ' » créé</strong>' +
+      'Quartier : ' + escapeHtml(quartier) + '. Statut : actif.' +
       '<div class="meta">Dans la vraie plateforme, le collectif passerait « inactif » ' +
       'après 45 jours sans action.</div></div>' +
       '<div class="card">' +
@@ -1461,34 +1461,34 @@
       '</div>';
   });
 
-  var btnVersIns = document.getElementById("btn-vers-inscription");
-  if(btnVersIns){
-    btnVersIns.addEventListener("click", function(){ aller("inscription"); });
+  var toRegistrationButton = document.getElementById("btn-vers-inscription");
+  if(toRegistrationButton){
+    toRegistrationButton.addEventListener("click", function(){ showScreen("inscription"); });
   }
 
   /* ---------- Hero tiles ---------- */
-  var tuileBureau = document.getElementById("tuile-bureau");
-  if(tuileBureau){
-    tuileBureau.addEventListener("click", function(){
+  var stationTile = document.getElementById("tuile-bureau");
+  if(stationTile){
+    stationTile.addEventListener("click", function(){
       var volets = document.getElementById("volets-bureau");
       var wasHidden = volets.hidden;
       if(wasHidden){
         volets.hidden = false;
         this.setAttribute("aria-expanded", "true");
-        setTimeout(function(){ carte.invalidateSize(); }, 50);
+        setTimeout(function(){ map.invalidateSize(); }, 50);
       }
       
-      // Réinitialiser l'état de recherche si on reclique sur la tuile
-      reinitialiserRecherche();
+      // Reset the search state when the tile is clicked again
+      resetSearch();
       
       var champ = document.getElementById("adresse");
       champ.scrollIntoView({behavior:"smooth", block:"center"});
       champ.focus({preventScroll:true});
     });
   }
-  var tuileVerif = document.getElementById("tuile-verif");
-  if(tuileVerif){
-    tuileVerif.addEventListener("click", function(){ aller("verif"); });
+  var checkTile = document.getElementById("tuile-verif");
+  if(checkTile){
+    checkTile.addEventListener("click", function(){ showScreen("verif"); });
   }
 
 })();
